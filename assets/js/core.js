@@ -472,7 +472,8 @@
     const glass = o.glass !== false && !!s && s.design_mode === "glass";
     document.documentElement.classList.toggle("glass", glass);
     /* אייקונים מלאים: צבע אחד שנבחר בפאנל (ברירת מחדל: הצבע הראשי של הפלטה) */
-    T._solid = !!s && s.icon_mode === "solid";
+    /* ברירת המחדל: אייקונים מלאים, כשיש סט כזה ולא נבחר סגנון אחר */
+    T._solid = !!s && (s.icon_mode === "solid" || (!s.icon_mode && Object.keys(T.SOLID_ICONS || {}).length > 20));
     document.documentElement.style.setProperty("--icon-solid", T._solid && hexRgb(s.icon_solid) ? s.icon_solid : T.paletteOf(s || {}).olive || "#606C38");
     /* צבע האייקונים: מפת צבעים לפי בהירות (קו כהה → מילוי → גוון בהיר → לבן), בלי לגעת בשקיפות */
     const ic = T.iconColors(s), il = T.iconLine(s);
