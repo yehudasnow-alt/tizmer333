@@ -478,7 +478,7 @@
       if (list.length < 2) return "";
       list.forEach((l) => used.add(l.id));
       return `<section class="wrap page home-show sh-${g.key}" aria-labelledby="sh-${g.key}">
-        <div class="sh-head">${T.pic(g.icon, "pic-l")}<div><span class="eyebrow plain">${esc(g.eyebrow)}</span><h2 id="sh-${g.key}">${esc(g.title)} <em>${esc(g.em)}</em></h2><p>${esc(g.sub)}</p></div><a class="sh-all" href="${g.href}">${esc(g.all)}${I("chev-l")}</a></div>
+        <div class="sh-head"><div><span class="eyebrow plain">${esc(g.eyebrow)}</span><h2 id="sh-${g.key}">${esc(g.title)} <em>${esc(g.em)}</em></h2><p>${esc(g.sub)}</p></div><a class="sh-all" href="${g.href}">${esc(g.all)}${I("chev-l")}</a></div>
         <div class="sh-row">${list.map(showCard).join("")}</div></section>`;
     }).join("");
   }
@@ -495,7 +495,7 @@
     return `<section class="wrap page home-cats" aria-labelledby="cats-h">
       <div class="sec-head cats-head"><div><span class="eyebrow">${I("sparkle")} לפי הסגנון שלכם</span><h2 id="cats-h">דפדפו, שמרו, <em>תתאהבו</em></h2><p>גררו ימינה כדי לשמור, שמאלה כדי לראות את הבא. לחיצה על כרטיס פותחת את המקום.</p></div></div>
       <div class="cat-decks">${groups.map((g) => `<div class="cat-deck" data-deck-box>
-        <div class="cat-top">${T.pic(g.icon, "pic-l")}<div><h3>${esc(g.title)}</h3><p>${esc(g.sub)}</p></div><a class="cat-all" href="#type-${g.types[0]}">הכל${I("chev-l")}</a></div>
+        <div class="cat-top"><div><h3>${esc(g.title)}</h3><p>${esc(g.sub)}</p></div><a class="cat-all" href="#type-${g.types[0]}">הכל${I("chev-l")}</a></div>
         <div class="deck deck-sm">${g.list.map(deckCard).join("")}</div>
         <div class="cat-btns"><button class="dk-btn dk-love" type="button" data-act="deck" data-d="1" aria-label="שמירה למועדפים">${I("heart")}</button><a class="btn btn-primary" data-deck-open href="#stay-${esc(g.list[0].id)}">לגלות את המקום</a><button class="dk-btn" type="button" data-act="deck" data-d="-1" aria-label="הבא ב${esc(g.title)}">${I("x")}</button></div>
         <p class="recs-count" data-deck-count aria-live="polite">1 מתוך ${g.list.length} · ${esc(g.list[0].name)}</p>
@@ -754,7 +754,7 @@
       const items = T.AMENITIES.filter((a) => a.group === g.key && (has.amen(a.key) || f.amenities.includes(a.key)));
       if (!items.length) return "";
       const open = gi < 2 || items.some((a) => f.amenities.includes(a.key));
-      return `<details class="fgroup" ${open ? "open" : ""}><summary>${T.pic(g.pic)}${esc(g.name)}</summary>${items.map((a) => chk("amenities", a.key, f.amenities.includes(a.key), T.pic(a.pic) + esc(a.name), "amenities:" + a.key)).join("")}</details>`;
+      return `<details class="fgroup" ${open ? "open" : ""}><summary>${esc(g.name)}</summary>${items.map((a) => chk("amenities", a.key, f.amenities.includes(a.key), T.pic(a.pic) + esc(a.name), "amenities:" + a.key)).join("")}</details>`;
     }).join("");
     return `<div class="view wrap page">
       <div class="page-head"><div class="crumbs"><a href="#">ראשי</a><span>›</span><span>חיפוש</span></div><span class="eyebrow">חיפוש מתחם</span><h1 id="search-title">${esc(searchTitle(f))}</h1></div>
@@ -1362,7 +1362,7 @@
           </div>
           ${units.length > 1 ? `<div class="st-pane" id="pane-units" role="tabpanel" hidden>${unitsHTML(l)}</div>` : ""}
           <div class="st-pane" id="pane-prices" role="tabpanel" hidden>${priceTableHTML(l)}</div>
-          <div class="st-pane" id="pane-amen" role="tabpanel" hidden><section class="stay-section"><h2>מה יש במתחם</h2>${groups.length ? `<div class="amen-bento">${groups.map(({ g, items }, gi) => `<div class="box tone-${"abc"[gi % 3]}"><h3 class="sub-h">${T.pic(g.pic)}${esc(g.name)}</h3><div class="amen-grid">${items.map((m) => `<div class="amen">${T.pic(m.pic, "pic-l")}<span>${esc(m.name)}</span></div>`).join("")}</div></div>`).join("")}</div>` : '<p class="muted">המארחים עוד לא פירטו.</p>'}</section></div>
+          <div class="st-pane" id="pane-amen" role="tabpanel" hidden><section class="stay-section"><h2>מה יש במתחם</h2>${groups.length ? `<div class="amen-bento">${groups.map(({ g, items }, gi) => `<div class="box tone-${"abc"[gi % 3]}"><h3 class="sub-h">${esc(g.name)}</h3><div class="amen-grid">${items.map((m) => `<div class="amen">${T.pic(m.pic, "pic-l")}<span>${esc(m.name)}</span></div>`).join("")}</div></div>`).join("")}</div>` : '<p class="muted">המארחים עוד לא פירטו.</p>'}</section></div>
           <div class="st-pane" id="pane-avail" role="tabpanel" hidden><section class="stay-section" id="avail"><h2>יומן זמינות</h2><div id="cal">${calendarHTML(l)}</div></section></div>
           <div class="st-pane" id="pane-reviews" role="tabpanel" hidden><section class="stay-section" id="reviews"><h2>חוות דעת</h2><div id="rev-host">${reviewsHTML(l)}</div></section></div>
           <div class="st-pane" id="pane-info" role="tabpanel" hidden>${policiesHTML(l)}
@@ -1828,7 +1828,9 @@
       if (e.origin !== location.origin || !e.data || e.data.type !== "tm-look") return;
       LOOK = e.data.look || null;
       Object.assign(S.settings, LOOK || {});
+      const wasSolid = !!T._solid;
       T.applyTheme(S.settings, { cache: false });
+      if (wasSolid !== !!T._solid) { const y = scrollY; render().then(() => scrollTo(0, y)); }
       lgSoon();
     });
   }

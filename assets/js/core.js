@@ -18,7 +18,12 @@
   ];
   T.AREAS = { north: "צפון", center: "מרכז", south: "דרום" };
   /* אייקונים מאוירים (assets/icons/*.webp, רקע שקוף). שם הקובץ = המפתח. */
-  T.pic = (key, cls) => (key ? `<img class="pic${cls ? " " + cls : ""}" src="assets/icons/${key}.webp" alt="" width="96" height="96" loading="lazy" decoding="async">` : "");
+  /* כתובת מלאה: url() בתוך משתנה CSS נפתר יחסית לקובץ ה־CSS ולא לדף */
+  T.solidBase = () => (T._solidBase = T._solidBase || (typeof document !== "undefined" ? new URL("assets/icons/solid/", document.baseURI).href : "assets/icons/solid/"));
+  /* אייקון של פריט: במצב "אייקונים מלאים" (ויש קובץ כזה) צורה אחת שנצבעת ב־CSS, אחרת האיור */
+  T.pic = (key, cls) => (!key ? "" : T._solid && T.SOLID_ICONS && T.SOLID_ICONS[key]
+    ? `<span class="pic pic-solid${cls ? " " + cls : ""}" style="--ic:url(${T.solidBase()}${key}.webp)" aria-hidden="true"></span>`
+    : `<img class="pic${cls ? " " + cls : ""}" src="assets/icons/${key}.webp" alt="" width="96" height="96" loading="lazy" decoding="async">`);
 
   T.TYPES = [
     { key: "zimmer", name: "צימר", plural: "צימרים" },
@@ -466,6 +471,9 @@
     if (st.textContent !== css) st.textContent = css;
     const glass = o.glass !== false && !!s && s.design_mode === "glass";
     document.documentElement.classList.toggle("glass", glass);
+    /* אייקונים מלאים: צבע אחד שנבחר בפאנל (ברירת מחדל: הצבע הראשי של הפלטה) */
+    T._solid = !!s && s.icon_mode === "solid";
+    document.documentElement.style.setProperty("--icon-solid", T._solid && hexRgb(s.icon_solid) ? s.icon_solid : T.paletteOf(s || {}).olive || "#606C38");
     /* צבע האייקונים: מפת צבעים לפי בהירות (קו כהה → מילוי → גוון בהיר → לבן), בלי לגעת בשקיפות */
     const ic = T.iconColors(s), il = T.iconLine(s);
     let svg = document.getElementById("tm-icon-svg");

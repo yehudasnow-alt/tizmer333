@@ -1,0 +1,49 @@
+# יצירת אייקונים מלאים לכל האתר עם מודל התמונות של גוגל (Gemini)
+# פעם אחת: GitHub → Settings → Secrets and variables → Actions → New repository secret
+#   שם: GEMINI_API_KEY   ערך: המפתח מ־Google AI Studio
+# הרצה: Actions → Generate icons → Run workflow (אפשר לבחור רק חלק מהאייקונים, או ליצור מחדש)
+# בסוף נוצר commit עם האייקונים, ו־Vercel מעלה אותם לאתר. המפתח לא נכתב לשום קובץ או ללוג.
+name: Generate icons
+on:
+  workflow_dispatch:
+    inputs:
+      only:
+        description: "רק חלק (למשל am- או am-jacuzzi,am-sauna). ריק = הכל"
+        required: false
+        default: ""
+      force:
+        description: "ליצור מחדש גם אייקונים שכבר קיימים"
+        type: boolean
+        default: false
+      model:
+        description: "מודל (ריק = ברירת המחדל בסקריפט)"
+        required: false
+        default: ""
+permissions:
+  contents: write
+jobs:
+  icons:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install image tools
+        run: npm i --no-save sharp@0.33.5
+      - name: Generate
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          ONLY: ${{ inputs.only }}
+          FORCE: ${{ inputs.force && '1' || '' }}
+          ICON_MODEL: ${{ inputs.model }}
+        run: |
+          if [ -z "$GEMINI_API_KEY" ]; then echo "::error::חסר Secret בשם GEMINI_API_KEY"; exit 1; fi
+          node scripts/gen-icons.mjs
+      - name: Commit icons
+        run: |
+          git add assets/icons/solid assets/js/icon-set.js
+          if git diff --cached --quiet; then echo "אין אייקונים חדשים"; exit 0; fi
+          git -c user.name="tamara-bot" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "Generated solid icons"
+          git push

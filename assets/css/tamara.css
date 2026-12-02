@@ -2470,7 +2470,7 @@ html.glass .tk-back { background: radial-gradient(120% 70% at 20% -20%, rgba(255
 .cats-head p { color: var(--muted); max-width: 52ch; margin-inline: auto; }
 .cat-decks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(18px, 2.4vw, 32px); margin-top: 30px; }
 .cat-deck { display: grid; justify-items: center; gap: 14px; padding: 20px 18px 18px; border-radius: 30px; background: linear-gradient(180deg, var(--sky-50), color-mix(in srgb, var(--sky-50) 40%, var(--white))); border: 1px solid var(--line); }
-.cat-top { width: 100%; display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 12px; }
+.cat-top { width: 100%; display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 12px; }
 .cat-top .pic { width: 52px; height: 52px; }
 .cat-top h3 { font-size: 1.2rem; letter-spacing: -.01em; }
 .cat-top p { color: var(--muted); font-size: var(--t-xs); margin-top: 2px; }
@@ -2652,7 +2652,7 @@ body.site :is(.input, .select, .textarea) { background-color: color-mix(in srgb,
 body.site :is(.input, .select, .textarea):hover { background-color: color-mix(in srgb, var(--navy) 8%, var(--white)); }
 body.site :is(.input, .select, .textarea):focus { box-shadow: 0 0 0 3px color-mix(in srgb, var(--blue) 30%, transparent); }
 body.site :is(.card-wide, .ar-card, .ar-art-card, .fit, .cat-deck, .dk-card, .unit, .unit-card, .place, .form-card, .plan, .empty, .faq details, .st-pane .stay-section, .table-scroll, .mini-map, .map-wrap, .ar-host, .related a, .type-tile, .book, .guests-pop .pop, .dp, .drop) { box-shadow: 0 1px 2px rgba(30, 35, 20, .04), 0 10px 30px -16px rgba(30, 35, 20, .2); }
-body.site :is(.chip-line, .filter-chip, .ar-kinds button, .seg-tabs, .area-tabs, .dp-chip, .pill-pick span, .amen-picks label, .extras label, .radio-row label, .dk-tags span, .card-fit span, .tk-chip, .tk-facts div, .toc a, .related a, .search-list li, .ar-acts a, .rh-ic, .cx-preset, .stepper, .row-edit, .badge.b-best, .badge.b-exclusive, .badge.b-party, .badge.b-top) { background-color: color-mix(in srgb, var(--navy) 6%, var(--white)); }
+body.site :is(.chip-line, .filter-chip, .ar-kinds button, .seg-tabs, .area-tabs, .dp-chip, .pill-pick span, .amen-picks label, .extras label, .radio-row label, .dk-tags span, .card-fit span, .tk-facts div, .toc a, .related a, .search-list li, .ar-acts a, .rh-ic, .cx-preset, .stepper, .row-edit, .badge.b-best) { background-color: color-mix(in srgb, var(--navy) 6%, var(--white)); }
 body.site :is(.filter-chip, .ar-kinds button, .dp-chip):is([aria-pressed="true"], .on) { background-color: var(--navy); color: #fff; }
 body.site .fn a { background: color-mix(in srgb, var(--sky, #E8C08F) 26%, var(--white)); }
 body.site .fn a:hover { background: color-mix(in srgb, var(--sky, #E8C08F) 42%, var(--white)); }
@@ -2676,3 +2676,34 @@ body.site .unit[aria-pressed="true"], body.site .unit-card.on { box-shadow: 0 0 
 body.site .cal-grid .today { box-shadow: none; background: color-mix(in srgb, var(--navy) 8%, transparent); }
 body.site .stay-tabs { box-shadow: none; }
 html.glass body.site .card-media { box-shadow: 0 18px 40px -22px color-mix(in srgb, var(--navy) 55%, transparent); }
+
+/* ---- אייקונים מלאים: צורה אחת שנצבעת בצבע שנבחר בפאנל ---- */
+.pic-solid { display: inline-block; background-color: var(--icon-solid, #606C38); -webkit-mask: var(--ic) center / contain no-repeat; mask: var(--ic) center / contain no-repeat; }
+:is([aria-pressed="true"], [aria-selected="true"], .btn-primary, .on) > .pic-solid, :is([aria-pressed="true"], .btn-primary) .pic-solid { background-color: currentColor; }
+.sh-head { grid-template-columns: 1fr auto; }
+@media (max-width: 760px) { .sh-head { grid-template-columns: 1fr; } }
+
+/* תיקון: גופן כותרות עם "רגליים" ארוכות נחתך בשורה צרה */
+.sh-name { line-height: 1.5; padding-block: 1px; }
+.sh-place { line-height: 1.5; }
+.tk-chip { background: rgba(20, 24, 14, .42) !important; color: #fff; text-shadow: 0 1px 2px rgba(0, 0, 0, .25); }
+
+/* ---- כרטיס רחב בחיפוש: קטן בכשליש ---- */
+.grid-wide { gap: 16px; }
+.card-wide { grid-template-columns: minmax(0, 38%) minmax(0, 1fr); padding: 8px; border-radius: 22px; max-width: 880px; }
+.card-wide .card-media { aspect-ratio: 4 / 3; min-height: 0; height: auto; align-self: start; border-radius: 16px; }
+.card-wide .save-btn { top: 16px; inset-inline-start: calc(38% - 36px); }
+.card-wide .card-body { padding: 4px 18px 4px; gap: 3px; font-size: .94rem; }
+.card-wide .card-head h3 { font-size: 1.12rem; line-height: 1.45; }
+.card-wide .card-tag { -webkit-line-clamp: 1; font-size: .88rem; }
+.card-wide .card-meta, .card-wide .card-amen { font-size: .84rem; }
+.card-wide .card-amen .pic { width: 18px; height: 18px; }
+.card-wide .card-fit span { font-size: .76rem; padding: 2px 9px 2px 7px; }
+.card-wide .card-fit .pic { width: 16px; height: 16px; }
+.card-wide .badges .badge { font-size: .74rem; }
+.card-wide .fn { font-size: .78rem; }
+.card-wide .fn a:nth-child(n+3) { display: none; }
+.card-wide .card-foot { margin-top: 6px; padding-top: 8px; }
+.card-wide .price b { font-size: 1.3rem; }
+.card-wide .go-cta { padding: 9px 16px; font-size: .86rem; }
+@media (max-width: 760px) { .card-wide { grid-template-columns: 1fr; max-width: none; } .card-wide .card-media { aspect-ratio: 16 / 9; } .card-wide .save-btn { inset-inline-start: 16px; } }
