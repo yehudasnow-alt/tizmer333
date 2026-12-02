@@ -257,7 +257,8 @@
   const ARR_NEW = {
     "terms.cancel": (rows) => ({ days: rows.length ? Math.max(0, Number(rows[rows.length - 1].days) - 7) : 7, fee: rows.length ? 100 : 0 }),
     "terms.packages": () => ({ name: "", price: 0, per: "guest_night" }),
-    "details.faq": () => ({ q: "", a: "" })
+    "details.faq": () => ({ q: "", a: "" }),
+    "details.eats": () => ({ name: "", settlement: "", kashrut: "", km: "", photo: "", note: "" })
   };
   const UNIT_AMEN_GROUPS = ["safety", "water", "inside", "outside", "fun"];
   /* כרטיסיות לטפסים ארוכים (עורך המתחם, ההגדרות): כל הקטעים נשארים בטופס ונקראים בשמירה,
@@ -386,6 +387,8 @@
               ${pArea(d, "details.sections.good", "טוב לדעת (שורה לכל פריט)", "בחורף יורד שלג, כדאי רכב גבוה\nארוחת הבוקר מוגשת בין 8:00 ל־11:00", 3)}
               ${pArea(d, "details.included", "מה כלול באירוח (שורה לכל פריט)", "בקבוק יין\nקפה, תה וחלב\nחלוקים ונעלי בית", 4, true)}
             </div>
+            <p class="field-label" style="margin:18px 0 6px">המסעדות שאנחנו ממליצים עליהן <span class="hint">מוצגות בדף המתחם תחת ״איפה אוכלים בסביבה״, לצד המסעדות שצוות האתר בחר לאזור. אפשר לציין כשרות ותמונה שצילמתם בעצמכם (רק תמונות שלכם או באישור המסעדה).</span></p>
+            ${arrRows(d, "details.eats", [{ k: "name", label: "שם המסעדה", w: "200px", ph: "הבית של ג׳ני" }, { k: "settlement", label: "יישוב", w: "130px", ph: "ראש פינה" }, { k: "kashrut", label: "כשרות", sel: T.KASHRUT }, { k: "km", label: "ק״מ מהמתחם", num: true }, { k: "photo", label: "קישור לתמונה (שלכם)", w: "220px", ph: "https://…" }, { k: "note", label: "למה אנחנו ממליצים", area: true }], "מסעדה")}
             <p class="field-label" style="margin:18px 0 8px">שאלות נפוצות <span class="hint">נוספות לשאלות שהאתר יוצר אוטומטית ממחירים ומדיניות</span></p>
             ${arrRows(d, "details.faq", [{ k: "q", label: "שאלה", w: "100%" }, { k: "a", label: "תשובה", area: true }], "שאלה")}
           </section>
@@ -445,8 +448,8 @@
             <div class="g-auto">${pTxt(d, "terms.checkin", "כניסה", 'placeholder="15:00" maxlength="16"')}${pTxt(d, "terms.checkout", "יציאה", 'placeholder="11:00" maxlength="16"')}${pTxt(d, "terms.checkin_sat", "כניסה בשבת", 'placeholder="18:00" maxlength="16"')}${pTxt(d, "terms.checkout_sat", "יציאה בשבת", 'placeholder="מוצאי שבת" maxlength="20"')}</div>
             <div class="g-auto" style="margin-top:10px">${pSel(d, "terms.kids", "ילדים", T.KIDS_POLICY)}${pNum(d, "terms.kids_age", "מגיל (אם רלוונטי)", 'max="18"')}${pSel(d, "terms.smoking", "עישון", T.SMOKING_POLICY)}</div>
             <div style="margin-top:12px">${pChk(d, "terms.couples_only", "לזוגות בלבד", "מסומן בכרטיס ובסינון ״לזוגות בלבד״")}</div>
-            <p class="field-label" style="margin:18px 0 8px">מדיניות ביטול <span class="hint">מ־X ימים לפני ההגעה ומעלה → Y% דמי ביטול</span></p>
-            <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px"><span class="hint" style="align-self:center">תבנית מוכנה:</span>${T.CANCEL_PRESETS.map((c) => `<button class="btn btn-line btn-sm" type="button" data-act="cancel-preset" data-k="${c.key}">${esc(c.name)}</button>`).join("")}</div>
+            <p class="field-label" style="margin:18px 0 8px">מדיניות ביטול <span class="hint">בוחרים תבנית מקובלת או מגדירים מדרגות: מ־X ימים לפני ההגעה ומעלה → Y% דמי ביטול. האורחים רואים את שם המדיניות ו"ביטול חינם עד" לפי התאריכים שלהם.</span></p>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px"><span class="hint" style="align-self:center">תבנית מוכנה:</span></div><div class="cx-presets">${T.CANCEL_PRESETS.map((c) => `<button class="cx-preset" type="button" data-act="cancel-preset" data-k="${c.key}"><b>${esc(c.name)}</b><span>${esc(c.desc)}</span></button>`).join("")}</div>
             ${arrRows(d, "terms.cancel", [{ k: "days", label: "מ־ימים לפני ההגעה", num: true, max: 365 }, { k: "fee", label: "% דמי ביטול", num: true, max: 100 }], "מדרגה")}
             <div class="form-grid" style="margin-top:10px">${pTxt(d, "terms.cancel_note", "הערה לביטול (לא חובה)", 'maxlength="160" placeholder="במצב ביטחוני מיוחד ניתן לדחות את ההגעה ללא עלות"', true)}</div>
             <div class="form-grid" style="margin-top:14px">${pArea(d, "details.rules", "חוקי הבית (שורה לכל כלל)", "שקט אחרי 23:00\nאין מנגל בשבת\nאין מערכות הגברה", 4, true)}</div>
@@ -758,6 +761,7 @@
     clean.extras = (clean.extras || []).filter((x) => String(x.name).trim()).map((x) => Object.assign({}, x, { name: String(x.name).trim(), price: Math.max(0, Number(x.price) || 0) }));
     const det = Object.assign({}, clean.details || {}), tm = Object.assign({}, clean.terms || {});
     det.faq = (det.faq || []).map((x) => ({ q: String(x.q || "").trim(), a: String(x.a || "").trim() })).filter((x) => x.q && x.a);
+    det.eats = (det.eats || []).map((x) => ({ name: String(x.name || "").trim(), settlement: String(x.settlement || "").trim(), kashrut: x.kashrut || "", km: Number(x.km) || "", photo: /^https:\/\//.test(String(x.photo || "").trim()) ? String(x.photo).trim() : "", note: String(x.note || "").trim() })).filter((x) => x.name).slice(0, 12);
     det.sections = Object.fromEntries(Object.entries(det.sections || {}).map(([k, v]) => [k, String(v || "").trim()]).filter(([, v]) => v));
     ["host_name", "ribbon"].forEach((k) => { det[k] = String(det[k] || "").trim(); if (!det[k]) delete det[k]; });
     det.photo_cats = catsOf(clean);
@@ -1104,6 +1108,7 @@
       <div class="form-grid">
         <label class="field span2"><span>שם</span><input class="input" name="name" value="${esc(p.name || "")}" maxlength="60" required></label>
         <label class="field"><span>סוג</span><select class="select" name="kind">${T.PLACE_KINDS.map((k) => `<option value="${k.key}" ${p.kind === k.key ? "selected" : ""}>${esc(k.one)}</option>`).join("")}</select></label>
+        <label class="field"><span>כשרות <span class="hint">למסעדות ובתי קפה</span></span><select class="select" name="kashrut">${T.KASHRUT.map((k) => `<option value="${k.key}" ${(p.kashrut || "") === k.key ? "selected" : ""}>${esc(k.name)}</option>`).join("")}</select></label>
         <label class="field"><span>אזור</span><select class="select" name="region">${T.REGIONS.map((r) => `<option value="${r.key}" ${p.region === r.key ? "selected" : ""}>${esc(r.name)}</option>`).join("")}</select></label>
         <label class="field"><span>יישוב</span><input class="input" name="settlement" value="${esc(p.settlement || "")}" maxlength="40"></label>
         <label class="field"><span>טלפון</span><input class="input" name="phone" type="tel" dir="ltr" style="text-align:right" value="${esc(p.phone || "")}"></label>
@@ -2691,7 +2696,7 @@
       const pl = Object.fromEntries(fd.entries());
       if (!String(pl.name || "").trim()) { T.toast("חסר שם למקום", "err"); return; }
       const coord = (v) => { const n = Number(String(v || "").trim()); return v === "" || v == null || !Number.isFinite(n) ? null : n; };
-      const row = { name: pl.name.trim(), kind: pl.kind, region: pl.region, settlement: (pl.settlement || "").trim(), phone: (pl.phone || "").trim(), url: (pl.url || "").trim(), blurb: (pl.blurb || "").trim(), photo: pl.photo || "", photo_credit: (pl.photo_credit || "").trim(), lat: coord(pl.lat), lng: coord(pl.lng), active: !!fd.get("active") };
+      const row = { name: pl.name.trim(), kind: pl.kind, region: pl.region, settlement: (pl.settlement || "").trim(), phone: (pl.phone || "").trim(), url: (pl.url || "").trim(), blurb: (pl.blurb || "").trim(), photo: pl.photo || "", photo_credit: (pl.photo_credit || "").trim(), kashrut: pl.kashrut || "", lat: coord(pl.lat), lng: coord(pl.lng), active: !!fd.get("active") };
       if (row.url && !/^https?:\/\//.test(row.url)) row.url = "https://" + row.url;
       if (pl.id) row.id = pl.id;
       try { await T.store.savePlace(row); $("#modal").remove(); await reload(); rerenderKeepScroll(); T.toast("נשמר"); }

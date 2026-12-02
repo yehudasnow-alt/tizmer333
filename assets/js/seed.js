@@ -5,7 +5,25 @@
   /* אתרים פופולריים למטיילים לפי אזור (נקודות מקורבות למרכז האתר, לחישוב מרחק וזמן נסיעה משוער).
      במצב הדגמה הם חלק מהנתונים; באתר המחובר טוענים אותם מ״מה עושים באזור״ בלחיצה אחת. */
   const C = (id, name, kind, region, settlement, lat, lng, blurb) => ({ id: "pl-" + id, name, kind, region, settlement, lat, lng, phone: "", url: "", blurb, photo: "", photo_credit: "", active: true, curated: true });
+  /* מסעדה: כשרות רק כשמקור מפורסם מציין אותה (Fodor's 2025–2026); אחרת "" = יש לוודא מול המסעדה */
+  const R = (id, name, region, settlement, lat, lng, blurb, kashrut) => Object.assign(C(id, name, "restaurant", region, settlement, lat, lng, blurb), { kashrut: kashrut || "" });
   T.CURATED_PLACES = [
+    R("cowboys", "מסעדת הבוקרים", "golan", "מרום גולן", 33.1340, 35.7760, "סטייקיית בשרים בקיבוץ מרום גולן, עם בשר מהבקר של הגולן.", "kosher"),
+    R("abu-zaid", "אבו זייד", "golan", "מג׳דל שמס", 33.2690, 35.7700, "כנאפה דרוזית טרייה, עצירה מתוקה בדרך לחרמון."),
+    R("dag-al-hadan", "דג על הדן", "galil-elyon", "הגושרים", 33.2220, 35.6230, "דגי פורל טריים מהבריכות, על שפת הנחל."),
+    R("udiz", "אודיז", "galil-elyon", "כפר גלעדי", 33.2430, 35.5740, "מבשלת בירה מקומית עם סושי ומנות קלות."),
+    R("gan-eden-safed", "גן עדן", "galil-elyon", "צפת", 32.9650, 35.4970, "דגים ומאפים מעל העיר העתיקה של צפת. מסעדה חלבית.", "kosher"),
+    R("shulamit", "אוברז׳ שולמית", "galil-elyon", "ראש פינה", 32.9690, 35.5400, "מסעדת שף עם נוף לעמק החולה, דגים ובשרים מעושנים."),
+    R("ein-camonim", "עין כמונים", "galil-elyon", "צומת כמונים", 32.9000, 35.3500, "חוות גבינות עיזים עם ארוחת גבינות כפרית."),
+    R("magdalena", "מגדלנה", "kinneret", "מגדל", 32.8380, 35.5060, "מסעדת שף גלילית עם נוף לכנרת."),
+    R("moshbutz", "מושבוץ", "kinneret", "רמות", 32.8480, 35.6600, "מהשדה לצלחת: ירקות, גבינות ובשר ממשקים בסביבה."),
+    R("aluma", "עלומה ביסטרו", "galil-maaravi", "מעלות־תרשיחא", 33.0170, 35.2740, "מטבח צרפתי־גלילי בבית אבן."),
+    R("uri-buri", "אורי בורי", "galil-maaravi", "עכו", 32.9200, 35.0680, "מסעדת הדגים המפורסמת של עכו העתיקה, על חומת הים."),
+    R("abu-shukri", "אבו שוקרי", "jerusalem", "אבו גוש", 31.8060, 35.1080, "חומוס ותבשילים ותיקים באבו גוש."),
+    R("kornmehl", "חוות קורנמל", "negev", "כביש 40, ליד שדה בוקר", 30.9250, 34.7850, "חוות גבינות עיזים במדבר עם פיצה וארוחות כפריות."),
+    R("yotvata-inn", "פונדק יטבתה", "eilat", "יטבתה", 29.8970, 35.0610, "גלידה ומוצרי חלב של יטבתה, עצירה קלאסית בערבה."),
+    R("ranch-house", "ראנץ׳ האוס", "eilat", "אילת", 29.5530, 34.9580, "סטייקיית בשרים בצפון העיר.", "kosher"),
+    R("lalo", "לאלו", "eilat", "אילת", 29.5550, 34.9550, "מטבח מרוקאי־ישראלי ביתי.", "kosher"),
     C("banias", "שמורת נחל חרמון (בניאס)", "water", "golan", "צפון הגולן", 33.2486, 35.6947, "מפל הבניאס, שביל התלוי ומעיינות קרים. מסלולים קצרים לכל המשפחה."),
     C("meshushim", "בריכת המשושים", "water", "golan", "שמורת יהודייה", 32.9725, 35.7355, "בריכה טבעית מוקפת עמודי בזלת משושים. ירידה תלולה, שווה כל צעד."),
     C("bental", "הר בנטל", "view", "golan", "מרום גולן", 33.1294, 35.7856, "תצפית על עמק הבכא והחרמון, מוצבים ובית קפה בפסגה."),
@@ -306,14 +324,15 @@
       "l-agur": { details: { host_name: "הדס", photo_cats: ["general", "pool", "view", "pool"], sections: { location: "ביסוד המעלה, דקה מאגמון החולה.", facilities: "בריכה גדולה מוארת, פינג פונג, קריוקי ופינת ישיבה ל־16.", area: "אגמון החולה (עגלות ואופניים), שמורת החולה וראש פינה." }, included: ["קפה, תה וחלב", "מגבות לבריכה"], rules: ["אירועים בתיאום מראש", "מוזיקה עד 23:00"] },
         terms: Object.assign({}, times, { kids: "welcome", smoking: "outside", cancel: tiers("mid"), min_weekend: 2, benefits: { evacuees: 10 } }),
         noise: { level: "normal", party_ok: true, sources: [], allowed: ["music", "karaoke"], reasons: ["isolated"], note: "בית מבודד בקצה היישוב: מותר מוזיקה וקריוקי עד 23:00." } },
-      "l-terraces": { add: ["synagogue_near", "mamad_host", "trails_near"],
-        details: { host_name: "נועה", photo_cats: ["general", "pool", "view", "inside"], rules: ["שומרים על אווירת שבת במתחם", "אין מנגל בשבת"] },
+      "l-terraces": { add: ["synagogue_near", "plata", "urn", "mamad_host", "trails_near"], audience_add: ["religious"],
+        details: { host_name: "נועה", photo_cats: ["general", "pool", "view", "inside"], rules: ["שומרים על אווירת שבת במתחם", "אין מנגל בשבת"], eats: [{ name: "הפינה של שמואל (דוגמה)", settlement: "נס הרים", kashrut: "mehadrin", km: 3, photo: "", note: "דוגמה להמלצת מארחים: מסעדה בשרית ליד המתחם, פתוחה במוצאי שבת." }] },
         terms: Object.assign({}, times, { kids: "welcome", smoking: "no", cancel: tiers("flex"), benefits: { reservists: 5, students: 5 } }) }
     };
     listings.forEach((l) => {
       const m = MORE[l.id];
       if (!m) return;
       l.amenities = [...new Set([...(l.amenities || []), ...(m.add || [])])];
+      if (m.audience_add) l.audience = [...new Set([...(l.audience || []), ...m.audience_add])];
       l.details = m.details || {};
       l.terms = m.terms || {};
       l.exclusive = !!m.exclusive;

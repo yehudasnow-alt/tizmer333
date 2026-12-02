@@ -847,6 +847,7 @@ grant execute on function public.track_event(text, text) to anon, authenticated;
 
 alter table public.articles add column if not exists regions text[] not null default '{}';
 alter table public.places add column if not exists photo_credit text not null default '';
+alter table public.places add column if not exists kashrut text not null default '';
 alter table public.advertisers add column if not exists delete_requested_at timestamptz;
 
 -- מועדפים של אורח מחובר: כל משתמש רואה ומשנה רק את שלו

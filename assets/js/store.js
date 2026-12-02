@@ -14,7 +14,7 @@
     applications: ["id", "name", "phone", "email", "business", "settlement", "region", "type", "units", "message", "status", "tax_id", "advertiser_id", "marketing"],
     reviews: ["id", "listing_id", "name", "rating", "text", "status", "stay_month", "reply", "title", "scores", "unit_name"],
     articles: ["id", "title", "excerpt", "body", "cover", "published", "regions"],
-    places: ["id", "name", "kind", "region", "settlement", "lat", "lng", "phone", "url", "blurb", "photo", "photo_credit", "active"],
+    places: ["id", "name", "kind", "region", "settlement", "lat", "lng", "phone", "url", "blurb", "photo", "photo_credit", "kashrut", "active"],
     subscribers: ["id", "email", "name", "regions", "source"]
   };
   const pick = (o, cols) => {
@@ -365,9 +365,15 @@
       const row = pick(obj, cols);
       const id = row.id;
       delete row.id;
-      const data = id
-        ? ok(await sb.from(table).update(row).eq("id", id).select().single())
-        : ok(await sb.from(table).insert(row).select().single());
+      /* עמודה חדשה שעוד לא נוספה במסד (לפני הרצת schema.sql): שומרים בלעדיה במקום להיכשל */
+      let r;
+      for (let tries = 0; tries < 4; tries++) {
+        r = id ? await sb.from(table).update(row).eq("id", id).select().single() : await sb.from(table).insert(row).select().single();
+        const col = r.error && /^(PGRST204|42703)$/.test(String(r.error.code)) ? (missingName(r.error.message || "").split(".").pop() || "") : "";
+        if (!col || !(col in row) || col === "name") break;
+        delete row[col];
+      }
+      const data = ok(r);
       emit();
       return data;
     };

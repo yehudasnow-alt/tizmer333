@@ -80,6 +80,8 @@
     { key: "chef", name: "ארוחות שף", icon: "utensils", group: "food" },
     { key: "kosher", name: "כשר", icon: "badge", group: "food" },
     { key: "shabbat", name: "מתאים לשומרי שבת", icon: "candle", group: "food" },
+    { key: "plata", name: "פלטה לשבת", icon: "flame", group: "food" },
+    { key: "urn", name: "מיחם לשבת", icon: "coffee", group: "food" },
     { key: "accessible", name: "נגיש לבעלי מוגבלויות", icon: "wheelchair", group: "access" },
     { key: "pets", name: "מקבלים כלבים", icon: "paw", group: "access" },
     { key: "secluded", name: "מבודד ושקט", icon: "tree", group: "vibe" },
@@ -100,7 +102,8 @@
     { key: "groups", name: "קבוצות" },
     { key: "friends", name: "חברים" },
     { key: "honeymoon", name: "ירח דבש" },
-    { key: "bachelor", name: "מסיבות רווקים ורווקות" }
+    { key: "bachelor", name: "מסיבות רווקים ורווקות" },
+    { key: "religious", name: "דתיים ושומרי שבת" }
   ];
 
   /* הטבות (אחוז הנחה שהמארח נותן) */
@@ -127,11 +130,26 @@
     { key: "spa", name: "ספא ורחצה" }, { key: "pool", name: "בריכה וחצר" }, { key: "view", name: "נוף וסביבה" }, { key: "food", name: "אוכל" }
   ];
   /* מדיניות ביטול: מ-X ימים לפני ההגעה ומעלה → Y% דמי ביטול */
+  /* תבניות מדיניות ביטול כמקובל באתרי ההזמנות (Booking, Airbnb) ובצימרים בארץ; המארח יכול גם להגדיר מדרגות משלו */
   T.CANCEL_PRESETS = [
-    { key: "flex", name: "גמישה", tiers: [{ days: 7, fee: 0 }, { days: 0, fee: 100 }] },
-    { key: "mid", name: "בינונית", tiers: [{ days: 15, fee: 0 }, { days: 8, fee: 50 }, { days: 0, fee: 100 }] },
-    { key: "strict", name: "קפדנית", tiers: [{ days: 30, fee: 0 }, { days: 14, fee: 50 }, { days: 0, fee: 100 }] }
+    { key: "flex", name: "גמישה", desc: "ביטול חינם עד יום לפני ההגעה", tiers: [{ days: 1, fee: 0 }, { days: 0, fee: 100 }] },
+    { key: "mid", name: "בינונית", desc: "ביטול חינם עד 7 ימים לפני; אחר כך 50%", tiers: [{ days: 7, fee: 0 }, { days: 2, fee: 50 }, { days: 0, fee: 100 }] },
+    { key: "zimmer", name: "מקובלת בצימרים", desc: "חינם עד 14 ימים; 50% עד שבוע לפני; אחר כך מלא", tiers: [{ days: 14, fee: 0 }, { days: 7, fee: 50 }, { days: 0, fee: 100 }] },
+    { key: "strict", name: "מחמירה", desc: "חינם עד 30 יום; 50% עד 14 יום לפני; אחר כך מלא", tiers: [{ days: 30, fee: 0 }, { days: 14, fee: 50 }, { days: 0, fee: 100 }] },
+    { key: "nonref", name: "ללא החזר", desc: "מחיר מוזל, ללא החזר בביטול", tiers: [{ days: 0, fee: 100 }] }
   ];
+  /* מה האורח רואה: שם המדיניות, עד מתי הביטול חינם בתאריכים שבחר, ותיאור קצר */
+  T.cancelInfo = (l, ci) => {
+    const tiers = ((T.termsOf(l).cancel) || []).slice().sort((a, b) => b.days - a.days);
+    if (!tiers.length) return null;
+    const same = (p) => p.tiers.length === tiers.length && p.tiers.every((x, i) => Number(x.days) === Number(tiers[i].days) && Number(x.fee) === Number(tiers[i].fee));
+    const preset = T.CANCEL_PRESETS.find(same);
+    const free = tiers.find((x) => !Number(x.fee) && Number(x.days) > 0);
+    let freeUntil = null;
+    if (free && ci) { const d = T.parseISO(ci); d.setDate(d.getDate() - Number(free.days)); freeUntil = T.iso ? T.iso(d) : d.toISOString().slice(0, 10); }
+    const name = preset ? preset.name : free ? "ביטול חינם בתנאים" : tiers.every((x) => Number(x.fee) >= 100) ? "ללא החזר" : "מותאמת";
+    return { tiers, preset, free, freeUntil, name, freeDays: free ? Number(free.days) : 0, refundable: !!free };
+  };
   T.KIDS_POLICY = [{ key: "", name: "לא צוין" }, { key: "welcome", name: "ילדים מתקבלים בברכה" }, { key: "age", name: "מגיל מסוים" }, { key: "none", name: "מבוגרים בלבד" }];
   T.SMOKING_POLICY = [{ key: "", name: "לא צוין" }, { key: "no", name: "אסור לעשן" }, { key: "outside", name: "בחוץ בלבד" }, { key: "yes", name: "מותר" }];
   T.PLACE_KINDS = [
@@ -144,6 +162,9 @@
     { key: "restaurant", name: "מסעדות", one: "מסעדה", icon: "utensils" },
     { key: "spa", name: "ספא וטיפולים", one: "ספא", icon: "leaf" }
   ];
+  /* כשרות למסעדות: "" = לא צוין, כדאי לוודא מול המסעדה */
+  T.KASHRUT = [{ key: "", name: "לא צוין" }, { key: "kosher", name: "כשר" }, { key: "mehadrin", name: "כשר למהדרין" }, { key: "no", name: "לא כשר" }];
+  T.kashrutOf = (k) => T.KASHRUT.find((x) => x.key === (k || "")) || T.KASHRUT[0];
   T.UNIT_COUNTS = [2, 3, 4, 6, 8, 10];
   /* מפתח האייקון המאויר של כל פריט */
   T.AMENITIES.forEach((a) => (a.pic = "am-" + a.key));
@@ -302,6 +323,18 @@
   T.NOISE_SOURCES = [["road", "כביש סמוך"], ["construction", "עבודות בנייה בסביבה"], ["events", "אולם או אירועים בסביבה"], ["neighbors", "שכנים קרובים"], ["farm", "חקלאות ובעלי חיים"], ["music", "מוזיקה מעסקים סמוכים"], ["prayer", "בית כנסת או מסגד סמוך"], ["planes", "טיסות"]];
   T.PARTY_ALLOWED = [["music", "מוזיקה בקול רם"], ["karaoke", "קריוקי"], ["party", "מסיבות"], ["events", "אירועים פרטיים"], ["late", "עד שעה מאוחרת"]];
   T.PARTY_REASONS = [["isolated", "מתחם מבודד"], ["no_neighbors", "אין שכנים קרובים"], ["soundproof", "בידוד אקוסטי"], ["neighbors_ok", "השכנים מודעים ומסכימים"]];
+  /* למי זה מתאים: נגזר מקהל היעד, מהאבזור ומהגדרת הרעש. כל פריט עם אייקון ופירוט קצר */
+  T.fitOf = (l) => {
+    const am = { has: (k) => T.hasAmen(l, k) }, au = new Set(l.audience || []), nz = T.noiseOf(l);
+    const AM = (k) => (T.AMENITIES.find((a) => a.key === k) || { name: k }).name, out = [];
+    if (au.has("couples") || au.has("honeymoon") || am.has("romantic")) out.push({ key: "couples", name: "זוגות", pic: "aud-couples", detail: am.has("romantic") ? "אווירה רומנטית" : "" });
+    if (au.has("families") || am.has("kids") || am.has("kids_room")) out.push({ key: "families", name: "משפחות", pic: "aud-families", detail: ["kids", "kids_room"].filter((k) => am.has(k)).map(AM).join(" · ") });
+    const rel = ["shabbat", "plata", "urn", "synagogue_near", "kosher"].filter((k) => am.has(k));
+    if (au.has("religious") || rel.length) out.push({ key: "religious", name: "דתיים ושומרי שבת", pic: "aud-religious", detail: rel.filter((k) => k !== "shabbat").map(AM).join(" · "), items: rel });
+    if (au.has("groups") || au.has("friends")) out.push({ key: "groups", name: "קבוצות וחברים", pic: "aud-groups", detail: "" });
+    if (au.has("bachelor") || nz.party || am.has("karaoke") || am.has("events")) out.push({ key: "party", name: "מסיבות ומוזיקה", pic: "aud-bachelor", detail: nz.party ? (nz.allowed.join(" · ") || "מותר להרעיש") : ["karaoke", "events"].filter((k) => am.has(k)).map(AM).join(" · ") });
+    return out;
+  };
   T.noiseOf = (l) => {
     const n = (l && l.noise && typeof l.noise === "object") ? l.noise : {};
     const lvl = T.NOISE_LEVELS.find((x) => x.key === n.level) || null;

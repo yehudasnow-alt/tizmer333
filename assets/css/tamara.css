@@ -1886,7 +1886,7 @@ a:hover > .roll > span, button:hover > .roll > span { transform: translateY(-50%
 .toast { animation: toastIn .5s var(--spring); }
 
 /* לב: פרץ נקודות */
-.save-btn, [data-act="save"] { position: relative; }
+[data-act="save"]:not(.save-btn) { position: relative; }
 .burst { position: absolute; inset: 50% auto auto 50%; width: 0; height: 0; pointer-events: none; }
 .burst i { position: absolute; left: -3px; top: -3px; width: 6px; height: 6px; border-radius: 50%; background: var(--copper); transform: rotate(var(--a)) translateY(0) scale(.4); animation: burstOut .65s var(--ease-out) forwards; }
 .burst i:nth-child(even) { background: var(--sky); width: 5px; height: 5px; }
@@ -2461,3 +2461,143 @@ html.glass .tk-back { background: radial-gradient(120% 70% at 20% -20%, rgba(255
 /* כרטיסי "על המקום" בדף המקום: אייקון, כותרת וטקסט ממורכזים */
 .about-cards > div { text-align: center; justify-items: center; }
 .about-cards > div p { margin-inline: auto; }
+
+/* ================================================================ דף הבית: שלוש חפיסות לפי סגנון */
+.home-cats { padding-top: clamp(44px, 6vw, 80px); }
+.cats-head { text-align: center; justify-content: center !important; }
+.cats-head h2 { font-size: clamp(2rem, 3.8vw, 3.1rem); letter-spacing: -.03em; margin: 8px 0 8px; }
+.cats-head h2 em { font-style: normal; color: var(--copper); }
+.cats-head p { color: var(--muted); max-width: 52ch; margin-inline: auto; }
+.cat-decks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(18px, 2.4vw, 32px); margin-top: 30px; }
+.cat-deck { display: grid; justify-items: center; gap: 14px; padding: 20px 18px 18px; border-radius: 30px; background: linear-gradient(180deg, var(--sky-50), color-mix(in srgb, var(--sky-50) 40%, var(--white))); border: 1px solid var(--line); }
+.cat-top { width: 100%; display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 12px; }
+.cat-top .pic { width: 52px; height: 52px; }
+.cat-top h3 { font-size: 1.2rem; letter-spacing: -.01em; }
+.cat-top p { color: var(--muted); font-size: var(--t-xs); margin-top: 2px; }
+.cat-all { display: inline-flex; align-items: center; gap: 2px; font-size: var(--t-xs); font-weight: 600; color: var(--blue); text-decoration: none; white-space: nowrap; }
+.cat-all .ic { width: 14px; height: 14px; }
+.deck.deck-sm { width: min(100%, 330px); height: 404px; margin: 4px 0 30px; }
+.deck-sm .dk-img { height: 236px; border-radius: 18px; }
+.deck-sm .dk-card { border-radius: 24px; padding: 10px; }
+.deck-sm .dk-title b { font-size: 1.04rem; }
+.cat-btns { display: grid; grid-template-columns: 52px 1fr 52px; gap: 10px; width: min(100%, 330px); align-items: center; }
+.cat-btns .dk-btn { width: 52px; height: 52px; }
+.cat-btns .btn { height: 52px; justify-content: center; }
+.cat-deck .recs-count { margin: 0; text-align: center; min-height: 1.4em; }
+@media (max-width: 1100px) {
+  .cat-decks { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: min(86vw, 360px); overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 8px; margin-inline: calc(-1 * var(--gutter)); padding-inline: var(--gutter); scrollbar-width: none; }
+  .cat-decks::-webkit-scrollbar { display: none; }
+  .cat-deck { scroll-snap-align: center; }
+}
+
+/* עוד מקומות: קוביות (אותו קונספט של כרטיסייה בעומק, בצורה ריבועית ומסודרת) */
+.tk-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap: 22px; }
+.tk-stage { height: auto !important; aspect-ratio: 1 / 1; }
+.tk, .tk-side { border-radius: 24px; }
+.tk-title { bottom: 54px; font-size: clamp(1.45rem, 2vw, 1.8rem); }
+.tk-meta { bottom: 20px; }
+.tk-back { padding: 16px 16px 12px; gap: 9px; justify-content: center; }
+.tk-back-head b { font-size: 1.08rem; }
+.tk-facts div { padding: 6px 4px; border-radius: 12px; }
+.tk-price span { padding: 6px; border-radius: 12px; }
+.tk-am { grid-template-columns: 1fr 1fr; }
+.tk-acts .btn, .tk-acts .save-btn { height: 42px; }
+.tk-acts .save-btn { width: 42px; }
+.tk-hint { display: none; }
+.deck.deck-sm { height: 386px; }
+.deck-sm .dk-img { height: 238px; }
+
+/* ================================================================ מחיר ברור בכל כרטיס */
+.price { display: grid; gap: 2px; line-height: 1.2; }
+.price .p-lbl { font-size: var(--t-xs); font-weight: 600; color: var(--ink-2); letter-spacing: .01em; }
+.price b { font-size: 1.62rem; color: var(--ink); margin: 0; }
+.price small { margin-top: 1px; color: var(--muted); }
+.price b.call { font-size: 1.25rem; color: var(--navy); }
+
+/* ================================================================ תוצאות חיפוש: כרטיס רחב (מלבן לרוחב) */
+.grid.grid-wide { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+.card-wide { display: grid; grid-template-columns: minmax(0, 46%) minmax(0, 1fr); gap: 0; background: var(--white); border: 1px solid var(--line); border-radius: 26px; padding: 10px; box-shadow: 0 1px 2px color-mix(in srgb, var(--ink) 5%, transparent), 0 18px 40px -30px color-mix(in srgb, var(--navy) 55%, transparent); transition: box-shadow .35s var(--ease-out), transform .35s var(--ease-out); }
+.card-wide:hover { box-shadow: 0 1px 2px color-mix(in srgb, var(--ink) 6%, transparent), 0 26px 50px -28px color-mix(in srgb, var(--navy) 60%, transparent); transform: translateY(-2px); }
+.card-wide .card-media { aspect-ratio: 16 / 10; height: 100%; min-height: 230px; border-radius: 20px; }
+.card-wide .card-media:hover, .card:hover .card-wide .card-media { transform: none; }
+.card-wide .save-btn { top: 20px; inset-inline-end: auto; inset-inline-start: calc(46% - 40px); }
+.card-wide .card-body { padding: 10px 22px 8px; align-content: start; gap: 5px; }
+.card-wide .card-head h3 { font-size: 1.3rem; }
+.card-wide .card-tag { -webkit-line-clamp: 2; }
+.card-wide .card-foot { margin-top: auto; align-items: flex-end; }
+.card-wide .card-body { display: flex; flex-direction: column; }
+.go-cta { display: inline-flex; align-items: center; gap: 4px; padding: 11px 18px; border-radius: 999px; background: var(--navy); color: #fff; font-weight: 600; font-size: var(--t-s); white-space: nowrap; position: relative; z-index: 2; transition: background .2s, transform .3s var(--spring); }
+.go-cta .ic { width: 16px; height: 16px; }
+.card-wide:hover .go-cta { background: var(--ink); transform: translateX(-3px); }
+@media (max-width: 760px) {
+  .card-wide { grid-template-columns: minmax(0, 1fr); padding: 8px; border-radius: 22px; }
+  .card-wide .card-media { min-height: 0; height: auto; aspect-ratio: 16 / 10; border-radius: 16px; }
+  .card-wide .save-btn { top: 18px; inset-inline-start: auto; inset-inline-end: 18px; }
+  .card-wide .card-body { padding: 12px 8px 6px; }
+  .go-cta { padding: 10px 14px; }
+}
+.card-wide > .card-media { grid-column: 1; grid-row: 1; }
+.card-wide > .card-body { grid-column: 2; grid-row: 1; }
+@media (max-width: 760px) { .card-wide > .card-body { grid-column: 1; grid-row: 2; } }
+.price b .from { font-family: var(--f-body, inherit); font-size: .8rem; font-weight: 500; color: var(--muted); margin-inline-end: 3px; letter-spacing: 0; }
+
+/* ================================================================ מדיניות ביטול */
+.cx-presets { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; margin: 4px 0 12px; }
+.cx-preset { display: grid; gap: 2px; text-align: start; padding: 10px 12px; border-radius: 14px; border: 1.5px solid var(--line-2); background: var(--white); cursor: pointer; font: inherit; transition: border-color .2s, transform .3s var(--spring); }
+.cx-preset b { font-size: var(--t-s); color: var(--ink); }
+.cx-preset span { font-size: var(--t-xs); color: var(--muted); line-height: 1.35; }
+.cx-preset:hover { border-color: var(--navy); transform: translateY(-1px); }
+.cx-name { display: inline-flex; align-items: center; gap: 5px; margin-inline-start: 8px; padding: 3px 10px; border-radius: 999px; font-size: var(--t-xs); font-weight: 600; vertical-align: middle; }
+.cx-name .ic { width: 13px; height: 13px; }
+.cx-ok { background: var(--ok-soft); color: var(--ok); }
+.cx-no { background: var(--sky-100); color: var(--ink-2); }
+.cx-free { display: flex; align-items: center; gap: 8px; padding: 10px 14px; border-radius: 14px; background: var(--ok-soft); color: var(--ok); font-size: var(--t-s); margin: 4px 0 12px; }
+.cx-free .ic { width: 18px; height: 18px; flex: none; }
+.cx-line { list-style: none; padding: 0; margin: 6px 0 10px; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px; }
+.cx-line li { display: grid; gap: 3px; padding: 10px 12px 12px; border-radius: 12px; font-size: var(--t-xs); color: var(--ink-2); border-top: 4px solid; background: var(--sky-50); }
+.cx-line li b { font-size: var(--t-s); }
+.cx-line .cx-free { border-color: var(--ok); margin: 0; display: grid; background: var(--sky-50); color: var(--ink-2); }
+.cx-line .cx-free b { color: var(--ok); }
+.cx-line .cx-part { border-color: var(--sky); }
+.cx-line .cx-part b { color: var(--blue); }
+.cx-line .cx-full { border-color: var(--copper); }
+.cx-line .cx-full b { color: var(--copper); }
+.cx-line .cx-arrive { border-color: var(--ink); background: var(--white); align-content: center; justify-items: center; flex: none; }
+.cx-line .cx-arrive b { display: inline-flex; gap: 4px; align-items: center; }
+.cx-line .cx-arrive .ic { width: 14px; height: 14px; }
+.badge.b-freecx { background: var(--ok-soft); color: var(--ok); border-color: transparent; }
+@media (max-width: 640px) { .cx-line { grid-auto-flow: row; } }
+
+/* ---- למי זה מתאים ---- */
+.card-fit { display: flex; flex-wrap: wrap; gap: 6px; margin: 2px 0 4px; }
+.card-fit span { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px 3px 8px; border-radius: 999px; background: color-mix(in srgb, var(--brand, #606C38) 9%, transparent); border: 1px solid color-mix(in srgb, var(--brand, #606C38) 22%, transparent); font-size: .82rem; font-weight: 600; line-height: 1.3; }
+.card-fit .pic { width: 20px; height: 20px; }
+.fit-box { margin: 18px 0 6px; }
+.fit-box .sub-h { margin: 0 0 10px; font-size: 1.12rem; }
+.fit-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px; }
+.fit { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 16px; background: var(--surface, #fff); border: 1px solid var(--line, rgba(0,0,0,.08)); }
+.fit .pic-l { width: 46px; height: 46px; flex: none; }
+.fit b { display: block; font-size: 1rem; }
+.fit span { display: block; font-size: .85rem; color: var(--muted, #666); margin-top: 2px; }
+
+/* ---- מסעדות וכשרות ---- */
+.ksh { display: inline-flex; align-items: center; gap: 5px; margin: 2px 0 6px; padding: 3px 10px; border-radius: 999px; font-size: .8rem; font-weight: 700; line-height: 1.4; width: fit-content; }
+.ksh svg { width: 14px; height: 14px; }
+.ksh-kosher, .ksh-mehadrin { background: color-mix(in srgb, #2f6b3a 12%, transparent); color: #2a5c33; border: 1px solid color-mix(in srgb, #2f6b3a 30%, transparent); }
+.ksh-no { background: color-mix(in srgb, #8a6d3b 12%, transparent); color: #6e5326; border: 1px solid color-mix(in srgb, #8a6d3b 26%, transparent); }
+.ksh-na { background: transparent; color: var(--muted, #666); border: 1px dashed var(--line, rgba(0,0,0,.18)); font-weight: 600; }
+.eat-art { position: absolute; inset: 0; display: grid; place-items: center; background: radial-gradient(120% 90% at 50% 30%, color-mix(in srgb, var(--brand, #606C38) 14%, #fff), color-mix(in srgb, var(--brand, #606C38) 6%, #f6f3ea)); }
+.eat-art .pic-l { width: 92px; height: 92px; }
+.eat-rec { position: absolute; top: 10px; inset-inline-start: 10px; display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 999px; background: rgba(255,255,255,.92); color: #283618; font-size: .78rem; font-weight: 700; box-shadow: 0 2px 8px rgba(0,0,0,.12); }
+.eat-rec svg { width: 13px; height: 13px; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .ksh-kosher, :root:not([data-theme="light"]) .ksh-mehadrin { color: #a9d6b0; } :root:not([data-theme="light"]) .ksh-no { color: #e0c48f; } }
+:root[data-theme="dark"] .ksh-kosher, :root[data-theme="dark"] .ksh-mehadrin { color: #a9d6b0; }
+:root[data-theme="dark"] .ksh-no { color: #e0c48f; }
+.ar-media .eat-art img.pic, .ar-card:hover .ar-media .eat-art img.pic { width: 92px; height: 92px; object-fit: contain; opacity: 1; filter: none; scale: 1; transform: none; }
+@media (max-width: 640px) {
+  .fit-grid { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .fit { flex-direction: column; align-items: flex-start; gap: 6px; padding: 10px 12px; }
+  .fit .pic-l { width: 36px; height: 36px; }
+  .fit b { font-size: .92rem; }
+  .fit span { font-size: .78rem; }
+}
