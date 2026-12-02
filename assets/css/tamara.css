@@ -2601,3 +2601,78 @@ html.glass .tk-back { background: radial-gradient(120% 70% at 20% -20%, rgba(255
   .fit b { font-size: .92rem; }
   .fit span { font-size: .78rem; }
 }
+
+/* ================================================================ קטגוריות בעמוד הבית: זוגות, וילות, אחוזות */
+.home-show { padding-block: clamp(26px, 4vw, 44px) 0; }
+.home-show + .home-show { padding-top: clamp(30px, 4.5vw, 52px); }
+.sh-head { display: grid; grid-template-columns: auto 1fr auto; align-items: end; gap: 18px; margin-bottom: 20px; }
+.sh-head > .pic-l { width: 64px; height: 64px; align-self: center; }
+.sh-head h2 { margin: 4px 0 6px; font-size: clamp(1.6rem, 3vw, 2.2rem); line-height: 1.15; }
+.sh-head h2 em { font-style: normal; color: var(--blue); }
+.sh-head p { margin: 0; color: var(--muted); max-width: 60ch; font-size: 1.02rem; line-height: 1.6; }
+.sh-all { display: inline-flex; align-items: center; gap: 6px; padding: 10px 16px; border-radius: 12px; background: color-mix(in srgb, var(--navy) 7%, var(--white)); color: var(--navy); font-weight: 500; text-decoration: none; white-space: nowrap; transition: background .2s; }
+.sh-all:hover { background: color-mix(in srgb, var(--navy) 13%, var(--white)); }
+.sh-all svg { width: 16px; height: 16px; }
+.sh-row { display: grid; grid-auto-flow: column; grid-auto-columns: calc((100% - 3 * 18px) / 4); gap: 18px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 6px 4px 22px; margin: -6px -4px 0; scrollbar-width: none; overscroll-behavior-x: contain; }
+.sh-row::-webkit-scrollbar { display: none; }
+.sh-card { scroll-snap-align: start; display: flex; flex-direction: column; aspect-ratio: 1 / 1.08; padding: 10px; border-radius: 24px; background: var(--white); color: inherit; text-decoration: none; box-shadow: 0 1px 2px rgba(30, 35, 20, .04), 0 10px 28px -14px rgba(30, 35, 20, .22); transition: transform .45s cubic-bezier(.2, .8, .2, 1), box-shadow .45s; min-width: 0; }
+.sh-card:hover { transform: translateY(-4px); box-shadow: 0 2px 4px rgba(30, 35, 20, .05), 0 22px 40px -18px rgba(30, 35, 20, .32); }
+.sh-img { position: relative; display: block; flex: none; aspect-ratio: 16 / 10; border-radius: 17px; overflow: hidden; background: var(--sky-100); }
+.sh-img img { width: 100%; height: 100%; object-fit: cover; transition: transform .9s cubic-bezier(.2, .8, .2, 1); }
+.sh-card:hover .sh-img img { transform: scale(1.06); }
+.sh-rate { position: absolute; top: 10px; inset-inline-start: 10px; display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 999px; background: rgba(255, 255, 255, .92); color: var(--ink); font-size: .8rem; font-weight: 600; backdrop-filter: blur(6px); }
+.sh-rate svg { width: 13px; height: 13px; color: #C98A2B; }
+.sh-body { flex: 1; display: flex; flex-direction: column; gap: 5px; padding: 12px 6px 2px; min-height: 0; }
+.sh-name { font-size: 1.12rem; font-weight: 600; line-height: 1.25; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sh-place { display: inline-flex; align-items: center; gap: 4px; font-size: .86rem; color: var(--muted); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.sh-place svg { width: 14px; height: 14px; flex: none; }
+.sh-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
+.sh-tags span { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px 3px 7px; border-radius: 999px; background: color-mix(in srgb, var(--navy) 6%, var(--white)); font-size: .78rem; white-space: nowrap; }
+.sh-tags .pic { width: 18px; height: 18px; }
+.sh-foot { margin-top: auto; display: flex; align-items: flex-end; justify-content: space-between; gap: 8px; padding-top: 8px; }
+.sh-price { font-size: 1.22rem; font-weight: 700; color: var(--ink); line-height: 1.1; }
+.sh-price small { font-size: .74rem; font-weight: 500; color: var(--muted); }
+.sh-go { display: inline-flex; align-items: center; gap: 4px; padding: 7px 12px; border-radius: 11px; background: var(--navy); color: #fff; font-size: .85rem; font-weight: 500; transition: gap .3s, background .2s; }
+.sh-go svg { width: 14px; height: 14px; }
+.sh-card:hover .sh-go { gap: 8px; background: var(--navy-deep, var(--navy)); }
+@media (max-width: 1100px) { .sh-row { grid-auto-columns: calc((100% - 2 * 16px) / 3); gap: 16px; } }
+@media (max-width: 760px) {
+  .sh-head { grid-template-columns: auto 1fr; align-items: center; }
+  .sh-head > .pic-l { width: 48px; height: 48px; }
+  .sh-all { grid-column: 1 / -1; justify-self: start; padding: 8px 14px; }
+  .sh-row { grid-auto-columns: 76%; gap: 14px; }
+  .sh-card { aspect-ratio: auto; }
+}
+
+/* ================================================================ בלי קווי מתאר (stroke) באתר הציבורי
+   המסגרות שקופות; ההפרדה נעשית ברקע עדין ובצל רך */
+body.site *, body.site *::before, body.site *::after { border-color: transparent !important; }
+body.site .btn.is-busy::after, body.site .btn-line.is-busy::after { border-color: currentColor !important; border-top-color: transparent !important; }
+body.site :is(.input, .select, .textarea) { background-color: color-mix(in srgb, var(--navy) 5%, var(--white)); }
+body.site :is(.input, .select, .textarea):hover { background-color: color-mix(in srgb, var(--navy) 8%, var(--white)); }
+body.site :is(.input, .select, .textarea):focus { box-shadow: 0 0 0 3px color-mix(in srgb, var(--blue) 30%, transparent); }
+body.site :is(.card-wide, .ar-card, .ar-art-card, .fit, .cat-deck, .dk-card, .unit, .unit-card, .place, .form-card, .plan, .empty, .faq details, .st-pane .stay-section, .table-scroll, .mini-map, .map-wrap, .ar-host, .related a, .type-tile, .book, .guests-pop .pop, .dp, .drop) { box-shadow: 0 1px 2px rgba(30, 35, 20, .04), 0 10px 30px -16px rgba(30, 35, 20, .2); }
+body.site :is(.chip-line, .filter-chip, .ar-kinds button, .seg-tabs, .area-tabs, .dp-chip, .pill-pick span, .amen-picks label, .extras label, .radio-row label, .dk-tags span, .card-fit span, .tk-chip, .tk-facts div, .toc a, .related a, .search-list li, .ar-acts a, .rh-ic, .cx-preset, .stepper, .row-edit, .badge.b-best, .badge.b-exclusive, .badge.b-party, .badge.b-top) { background-color: color-mix(in srgb, var(--navy) 6%, var(--white)); }
+body.site :is(.filter-chip, .ar-kinds button, .dp-chip):is([aria-pressed="true"], .on) { background-color: var(--navy); color: #fff; }
+body.site .fn a { background: color-mix(in srgb, var(--sky, #E8C08F) 26%, var(--white)); }
+body.site .fn a:hover { background: color-mix(in srgb, var(--sky, #E8C08F) 42%, var(--white)); }
+body.site .ksh-na { background: color-mix(in srgb, var(--navy) 6%, var(--white)); }
+body.site .card-foot { box-shadow: none; }
+body.site .price-table tbody tr:nth-child(odd) { background: color-mix(in srgb, var(--navy) 4%, transparent); }
+body.site .dk-btn { background: var(--white); box-shadow: 0 6px 18px -8px rgba(30, 35, 20, .35); }
+
+/* ================================================================ כפתורים: צורה מינימלית ואלגנטית */
+body.site .btn { border-radius: 12px; border-width: 0; font-weight: 500; letter-spacing: .015em; min-height: 44px; padding: 0 1.35em; gap: .55em; transition: background .25s, color .25s, box-shadow .3s, transform .25s; }
+body.site .btn-sm { min-height: 34px; padding: 0 1em; border-radius: 10px; }
+body.site .btn-lg { min-height: 52px; padding: 0 1.8em; border-radius: 14px; }
+body.site .btn-primary { box-shadow: 0 1px 1px rgba(0, 0, 0, .06), 0 8px 20px -12px color-mix(in srgb, var(--navy) 70%, transparent); }
+body.site .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 2px 3px rgba(0, 0, 0, .06), 0 14px 26px -14px color-mix(in srgb, var(--navy) 80%, transparent); }
+body.site .btn-line { background: color-mix(in srgb, var(--navy) 7%, var(--white)); color: var(--navy); }
+body.site .btn-line:hover { background: color-mix(in srgb, var(--navy) 13%, var(--white)); color: var(--navy); }
+body.site .btn-glass { background: rgba(255, 255, 255, .16); }
+body.site .btn-glass:hover { background: rgba(255, 255, 255, .28); }
+body.site .btn svg { width: 1.05em; height: 1.05em; }
+body.site .unit[aria-pressed="true"], body.site .unit-card.on { box-shadow: 0 0 0 0 transparent, 0 10px 26px -14px color-mix(in srgb, var(--navy) 55%, transparent); background: color-mix(in srgb, var(--navy) 9%, var(--white)); }
+body.site .cal-grid .today { box-shadow: none; background: color-mix(in srgb, var(--navy) 8%, transparent); }
+body.site .stay-tabs { box-shadow: none; }
+html.glass body.site .card-media { box-shadow: 0 18px 40px -22px color-mix(in srgb, var(--navy) 55%, transparent); }

@@ -399,8 +399,8 @@
         </div>
       </section>
 
+      ${homeShow()}
       ${homeCats()}
-      ${homeRecs()}
       ${homeMore()}
 
       ${newsletterBand()}
@@ -452,6 +452,36 @@
       <div class="deck-wrap"><div class="deck">${list.map(deckCard).join("")}</div></div>
     </div></section>`;
   }
+  /* ---------------------------------------------------------------- קטגוריות ראשונות בעמוד הבית: זוגות, וילות, אחוזות
+     כרטיס מרובע ועדין: תמונה לרוחב, שם, מקום, מחיר החל מ־ ושתי תגיות. אין מסגרות, רק צל רך */
+  const isCouples = (l) => ["zimmer", "cabin", "suite", "loft", "cave"].includes(l.type) && ((l.audience || []).some((a) => a === "couples" || a === "honeymoon") || T.termsOf(l).couples_only || hasAmen(l, "romantic") || T.capacity(l) <= 4);
+  /* אחוזה: מתחם, מלון בוטיק, כמה יחידות, או וילה גדולה במיוחד (14+ אורחים / 5+ חדרי שינה / "אחוזה" בשם) */
+  const isEstate = (l) => ["compound", "boutique"].includes(l.type) || (["villa", "compound"].includes(l.type) && (T.unitsOf(l).length > 1 || T.capacity(l) >= 14 || Number(l.bedrooms) >= 5 || /אחוז/.test(l.name || "")));
+  const SHOWS = [
+    { key: "couples", eyebrow: "רק שניכם", title: "צימרים לזוגות", em: "שעושים חשק", sub: "ג׳קוזי מבעבע, אח מתפצפצת ובוקר בלי שעון מעורר. בוחרים פינה, סוגרים את הטלפון ונעלמים לכמה ימים.", pick: isCouples, href: "#couples", all: "לכל הצימרים לזוגות", icon: "aud-couples" },
+    { key: "villas", eyebrow: "כולם ביחד", title: "וילות", em: "עם מקום לכולם", sub: "בריכה פרטית, דשא לילדים ושולחן ארוך לארוחת שישי. מרחב שמרגיש כמו בית, רק עם נוף.", pick: (l) => l.type === "villa" && !isEstate(l), href: "#type-villa", all: "לכל הווילות", icon: "type-villa" },
+    { key: "estates", eyebrow: "חגיגה בגדול", title: "אחוזות ומתחמים", em: "לאירוע שלכם", sub: "כמה יחידות במתחם אחד: יום הולדת, סופ״ש משפחתי או חגיגה עם החברים, וכל אחד עם הפינה שלו.", pick: isEstate, href: "#type-compound", all: "לכל האחוזות והמתחמים", icon: "type-compound" }
+  ];
+  function showCard(l) {
+    const from = T.fromPrice(l), r = ratingOf(l.id), reg = T.regionOf(l.region);
+    const tags = T.AMENITY_PRIORITY.filter((a) => hasAmen(l, a)).slice(0, 2).map(T.amenityOf);
+    return `<a class="sh-card" href="#stay-${esc(l.id)}" aria-label="${esc(l.name)}, ${esc(l.settlement || reg.name)}">
+      <span class="sh-img"><img src="${esc(T.thumbOf(l))}" alt="" loading="lazy" draggable="false">${r ? `<span class="sh-rate">${I("star")}${r.avg.toFixed(1)}</span>` : T.isNewListing(l) ? `<span class="sh-rate">חדש באתר</span>` : ""}</span>
+      <span class="sh-body"><b class="sh-name">${esc(l.name)}</b><span class="sh-place">${I("pin")}${esc(l.settlement || reg.name)} · ${esc(reg.name)}</span>
+        ${tags.length ? `<span class="sh-tags">${tags.map((a) => `<span>${T.pic(a.pic)}${esc(a.name)}</span>`).join("")}</span>` : ""}
+        <span class="sh-foot">${from ? `<span class="sh-price"><small>החל מ־</small>${T.money(from)}<small> ללילה</small></span>` : `<span class="sh-price"><small>בהצעה אישית</small></span>`}<span class="sh-go">לגלות${I("chev-l")}</span></span></span></a>`;
+  }
+  function homeShow() {
+    const used = new Set();
+    return SHOWS.map((g) => {
+      const list = S.listings.filter((l) => g.pick(l) && !used.has(l.id)).sort((a, b) => recScore(b) - recScore(a)).slice(0, 8);
+      if (list.length < 2) return "";
+      list.forEach((l) => used.add(l.id));
+      return `<section class="wrap page home-show sh-${g.key}" aria-labelledby="sh-${g.key}">
+        <div class="sh-head">${T.pic(g.icon, "pic-l")}<div><span class="eyebrow plain">${esc(g.eyebrow)}</span><h2 id="sh-${g.key}">${esc(g.title)} <em>${esc(g.em)}</em></h2><p>${esc(g.sub)}</p></div><a class="sh-all" href="${g.href}">${esc(g.all)}${I("chev-l")}</a></div>
+        <div class="sh-row">${list.map(showCard).join("")}</div></section>`;
+    }).join("");
+  }
   /* ---------------------------------------------------------------- לפי סגנון: שלוש חפיסות זו לצד זו (צימרים, וילות ואחוזות, סוויטות ומתחמים)
      כל קטגוריה מופיעה רק אם יש בה מקומות; הסדר בכל חפיסה לפי אותו ציון של ההמלצות */
   const CAT_DECKS = [
@@ -474,7 +504,7 @@
   }
   /* עוד מקומות לגלות: רשת עם לשוניות לפי סוג, בלי מה שכבר בחפיסה */
   function homeMoreGrid() {
-    const skip = new Set(recList().slice(0, 10).map((l) => l.id));
+    const skip = new Set();
     const ok = (l) => !S.moreType || (S.moreType === "new" ? T.isNewListing(l) : l.type === S.moreType);
     let list = S.listings.filter((l) => !skip.has(l.id) && ok(l));
     if (list.length < 4) list = S.listings.filter(ok);
@@ -1738,6 +1768,7 @@
     else if (hash === "lastminute") html = preset({ lastminute: true });
     else if (hash === "weekend") html = preset({ weekend: true });
     else if (hash === "tonight") html = preset({ tonight: true });
+    else if (hash === "couples") html = preset({ audience: ["couples"] });
     else if (hash.startsWith("quick-")) {
       const q = T.QUICK_FILTERS[Number(hash.slice(6))] || {};
       html = preset({ amenities: q.amenity ? [q.amenity] : [], audience: q.audience ? [q.audience] : [], benefit: q.benefit || S.filters.benefit, ...(q.flag ? { [q.flag]: true } : {}) });
