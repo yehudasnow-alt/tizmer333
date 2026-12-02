@@ -2707,3 +2707,9 @@ html.glass body.site .card-media { box-shadow: 0 18px 40px -22px color-mix(in sr
 .card-wide .price b { font-size: 1.3rem; }
 .card-wide .go-cta { padding: 9px 16px; font-size: .86rem; }
 @media (max-width: 760px) { .card-wide { grid-template-columns: 1fr; max-width: none; } .card-wide .card-media { aspect-ratio: 16 / 9; } .card-wide .save-btn { inset-inline-start: 16px; } }
+
+/* תיקון: בכרטיס בגובה קבוע השורות התכווצו ונחתכו זו על זו. עכשיו הכרטיס גדל לפי התוכן */
+.sh-card { aspect-ratio: auto; }
+.sh-body > * { flex-shrink: 0; }
+.sh-name { display: block; line-height: 1.55; padding-block: 2px 1px; }
+.sh-place { line-height: 1.6; }
