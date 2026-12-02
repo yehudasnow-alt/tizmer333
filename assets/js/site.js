@@ -206,7 +206,7 @@
     const d = T.detailsOf(l);
     const ribbon = d.ribbon || (T.termsOf(l).couples_only ? "זוגות בלבד" : "");
     const badges = T.badgesOf(l, { ratings: S.ratings, top: S.top, settings: S.settings }).filter((b) => !(b.k === "couples" && ribbon === "זוגות בלבד"));
-    { const cx = T.cancelInfo(l, S.filters.ci); if (cx && cx.refundable) badges.unshift({ k: "freecx", icon: "check", t: "ביטול חינם" }); }
+    { const cx = T.cancelInfo(l, S.filters.ci); if (cx && cx.refundable) badges.push({ k: "freecx", icon: "check", t: "ביטול חינם" }); }
     const amen = T.AMENITY_PRIORITY.filter((a) => hasAmen(l, a)).slice(0, 4).map(T.amenityOf);
     const f = S.filters;
     const dated = f.ci && f.co && T.nightsBetween(f.ci, f.co) > 0;
@@ -227,7 +227,7 @@
         <div class="card-meta">${scoreHTML(l.id)}<span>${I("home")}${esc(typ.name)}${units.length > 1 ? ` · ${units.length} יחידות` : ""}</span><span>${I("users")}עד ${T.capacity(l)}</span>${km != null ? `<span>${I("nav")}${T.kmText(km)}${opts.km != null ? " מכאן" : " ממך"}</span>` : ""}</div>
         ${amen.length ? `<div class="card-amen">${amen.map((a) => `<span>${T.pic(a.pic)}${esc(a.name)}</span>`).join("")}</div>` : ""}
         ${opts.wide ? fitRow(l) : ""}
-        ${badges.length ? `<div class="badges">${badges.slice(0, 3).map((b) => `<span class="badge b-${b.k}">${I(b.icon)}${esc(b.t)}</span>`).join("")}</div>` : ""}
+        ${badges.length ? `<div class="badges">${badges.slice(0, opts.wide ? 4 : 3).map((b) => `<span class="badge b-${b.k}">${I(b.icon)}${esc(b.t)}</span>`).join("")}</div>` : ""}
         ${opts.near ? opts.near : opts.noFree ? "" : dated ? (units.length > 1 && freeN ? `<p class="avail-line">${I("check")}${freeN === units.length ? "כל היחידות פנויות" : plural.units(freeN) + " פנויות"} בתאריכים שלכם${freeN < units.length ? ` · עד ${freeCap} אורחים` : ""}</p>` : "") : freeNightsHTML(l)}
         <div class="card-foot">${priceHTML(l)}${opts.wide ? `<span class="go-cta" aria-hidden="true">לפרטים והצעת מחיר${I("chev-l")}</span>` : `<span class="go-btn" aria-hidden="true">${I("fwd")}</span>`}</div>
       </div>
