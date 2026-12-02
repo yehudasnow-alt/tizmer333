@@ -473,10 +473,13 @@
     document.documentElement.classList.toggle("glass", glass);
     /* אייקונים מלאים: צבע אחד שנבחר בפאנל (ברירת מחדל: הצבע הראשי של הפלטה) */
     /* ברירת המחדל: אייקונים מלאים, כשיש סט כזה ולא נבחר סגנון אחר */
-    T._solid = !!s && (s.icon_mode === "solid" || (!s.icon_mode && Object.keys(T.SOLID_ICONS || {}).length > 20));
-    document.documentElement.style.setProperty("--icon-solid", T._solid && hexRgb(s.icon_solid) ? s.icon_solid : T.paletteOf(s || {}).olive || "#606C38");
+    /* סגנון האייקונים: מלאים (החדשים) תמיד, אלא אם בחרו בניהול "מאוירים". הצבע: שנבחר, או לפי הפלטה */
+    T._solid = Object.keys(T.SOLID_ICONS || {}).length > 20 && !(s && s.icon_style === "illustrated");
+    const sp = T.paletteOf(s || {});
+    const solidColor = s && hexRgb(s.icon_solid) ? s.icon_solid : s && s.icon_mode === "custom" && hexRgb(s.icon_main) ? s.icon_main : sp.olive || "#606C38";
+    document.documentElement.style.setProperty("--icon-solid", solidColor);
     /* צבע האייקונים: מפת צבעים לפי בהירות (קו כהה → מילוי → גוון בהיר → לבן), בלי לגעת בשקיפות */
-    const ic = T.iconColors(s), il = T.iconLine(s);
+    const ic = T._solid ? null : T.iconColors(s), il = T._solid ? null : T.iconLine(s);
     let svg = document.getElementById("tm-icon-svg");
     if ((ic || il) && !svg) { svg = document.createElementNS("http://www.w3.org/2000/svg", "svg"); svg.id = "tm-icon-svg"; svg.setAttribute("aria-hidden", "true"); svg.setAttribute("style", "position:absolute;width:0;height:0;overflow:hidden"); document.body.appendChild(svg); }
     if (svg) {
