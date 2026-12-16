@@ -1239,10 +1239,10 @@
     const grp = T.AMENITY_GROUPS.map((g) => ({ g, items: T.AMENITIES.filter((a) => a.group === g.key && own.includes(a.key)) })).filter((x) => x.items.length);
     const sharedItems = T.AMENITIES.filter((a) => shared.includes(a.key));
     if (sharedItems.length) grp.push({ g: { name: "משותף לכל המתחם" }, items: sharedItems });
-    const compact = false;
+    const compact = nUnits > 1;
     const total = grp.reduce((n, x) => n + x.items.length, 0);
     let k = 0;
-    const SHOW = compact ? 5 : 9;
+    const SHOW = compact ? 7 : 9;
     const specAll = [
       nUnits > 1 && `${esc(typ.name)} אחת מסוג זה`,
       `עד ${u.guests_max} אורחים`,
@@ -1253,7 +1253,8 @@
       (t.packages || []).length && "ארוחות בתוספת תשלום"
     ].filter(Boolean);
     const spec = compact ? specAll.filter((x) => !/אחת מסוג זה|בתוספת תשלום/.test(x)).slice(0, 4) : specAll;
-    const ph = (u.photos || []).length ? u.photos.map((p) => T.img(p, 900)) : T.photosOf(l).slice(0, 6).map((p) => p.src);
+    const ownPh = (u.photos || []).map((p) => T.img(p, 900));
+    const ph = ownPh.length >= 3 ? ownPh : ownPh.concat(T.photosOf(l).map((p) => p.src).filter((x) => !ownPh.includes(x))).slice(0, 8);
     const picked = st.rooms.find((r) => r.unitId === u.id);
     const ugv = (st.ubGuests || {})[u.id] || (picked ? picked.guests : Math.min(2, u.guests_max));
     const hasD = !!(st.ci && st.co);
@@ -1272,7 +1273,7 @@
         </div>
         <div class="sv-ucol">
           <div class="sv-sl" data-n="${ph.length}">
-            <div class="sv-sl-track">${ph.map((src, i) => `<button type="button" class="sv-sl-item" data-act="${(u.photos || []).length ? "lb-unit" : "lb"}" data-id="${esc(u.id)}" data-i="${i}" aria-label="תמונה ${i + 1} מתוך ${ph.length}"><img src="${esc(src)}" alt="${esc(u.name)}" loading="lazy"></button>`).join("")}</div>
+            <div class="sv-sl-track">${ph.map((src, i) => `<button type="button" class="sv-sl-item" data-act="${i < ownPh.length ? "lb-unit" : "lb"}" data-id="${esc(u.id)}" data-i="${i < ownPh.length ? i : 0}" aria-label="תמונה ${i + 1} מתוך ${ph.length}"><img src="${esc(src)}" alt="${esc(u.name)}" loading="lazy"></button>`).join("")}</div>
             ${ph.length > 1 ? `<button type="button" class="sv-sl-btn prev" data-act="sl" data-dir="-1" aria-label="התמונה הקודמת">${I("chev-r")}</button><button type="button" class="sv-sl-btn next" data-act="sl" data-dir="1" aria-label="התמונה הבאה">${I("chev-l")}</button><div class="sv-sl-dots" aria-hidden="true">${ph.map((_, i) => `<i${i ? "" : ' class="on"'}></i>`).join("")}</div>` : ""}
           </div>
           <div class="sv-ubook">
@@ -1357,6 +1358,7 @@
     if (!l) return `<div class="view wrap page">${emptyState("המתחם לא נמצא", "ייתכן שהוסר מהאתר או שהקישור שגוי.", `<a class="btn btn-primary" href="#search">לכל המתחמים</a>`)}</div>`;
     const st = S.stay;
     if (st.id !== id) {
+      st.heroI = 0; st.ubGuests = {};
       const units = T.unitsOf(l);
       const g = Math.max(1, S.filters.guests || 2), c = S.filters.children || 0;
       const f = S.filters;
@@ -1433,6 +1435,7 @@
         </div>
         <div class="sv-media">
           <button type="button" class="sv-main-ph" data-act="lb" data-i="0" aria-label="פתיחת הגלריה, ${allPhotos.length} תמונות"><img src="${esc(photos[0] ? photos[0].src : "")}" alt="${esc(photos[0] ? imgAlt(photos[0], l, 0) : l.name)}" fetchpriority="high"></button>
+          ${allPhotos.length > 1 ? `<button type="button" class="sv-hnav prev" data-act="hero-nav" data-dir="-1" aria-label="התמונה הקודמת">${I("chev-r")}</button><button type="button" class="sv-hnav next" data-act="hero-nav" data-dir="1" aria-label="התמונה הבאה">${I("chev-l")}</button><span class="sv-hcount" aria-live="polite">1 / ${allPhotos.length}</span>` : ""}
           ${allPhotos.length > 1 ? `<div class="sv-thumbs">${allPhotos.slice(1, 5).map((p, i) => `<button type="button" data-act="lb" data-i="${i + 1}" aria-label="תמונה ${i + 2}"><img src="${esc(p.thumb || p.src)}" alt="" loading="lazy"></button>`).join("")}${allPhotos.length > 5 ? `<button type="button" class="sv-thumbs-more" data-act="lb" data-i="5"><b>+${allPhotos.length - 5}</b><span>לגלריה</span></button>` : ""}</div>` : ""}
           ${photos[0] && photos[0].real ? "" : `<span class="sv-illus">${I("info")}איור להמחשה</span>`}
         </div>
@@ -1451,7 +1454,7 @@
           </section>
           <section class="st-pane sv-sec" id="pane-units" aria-label="מה במתחם">
             <h2 class="sv-band-h">${I("trophy")}מה ב${units.length > 1 ? "מתחם" : esc(typ.name)}?</h2>
-            <div class="sv-units-list">${units.map((u, i) => unitBlock(l, u, units.length, typ, i)).join("")}</div>
+            <div class="sv-units-list${units.length > 1 ? " grid" : ""}">${units.map((u, i) => unitBlock(l, u, units.length, typ, i)).join("")}</div>
           </section>
           <section class="st-pane sv-sec" id="pane-amen" aria-label="עוד במקום">
             ${H("עוד על האירוח")}
@@ -2418,6 +2421,14 @@
     else if (act === "to-message") { openBook("name"); const b = $("#book [name=message]"); if (b) { const dt = b.closest("details"); if (dt) dt.open = true; b.scrollIntoView({ behavior: "smooth", block: "center" }); setTimeout(() => b.focus({ preventScroll: true }), 400); } }
     else if (act === "jump") { e.preventDefault(); const t = document.getElementById(el.dataset.to); if (!t) return; const pane = t.closest(".st-pane"); if (pane) showPane(pane.id.slice(5)); t.scrollIntoView({ behavior: "smooth", block: "start" }); }
     else if (act === "st-pane") { showPane(el.dataset.v); const sec = document.getElementById("pane-" + el.dataset.v); if (sec) sec.scrollIntoView({ behavior: stillMotion() ? "auto" : "smooth", block: "start" }); }
+    else if (act === "hero-nav") {
+      const all = T.photosOf(stayL(), true), n = all.length; if (!n) return;
+      st.heroI = ((st.heroI || 0) + Number(el.dataset.dir) + n) % n;
+      const main = $(".sv-main-ph"), img = main.querySelector("img"), p2 = all[st.heroI];
+      img.classList.remove("swap"); void img.offsetWidth; img.classList.add("swap");
+      img.src = p2.src; img.alt = imgAlt(p2, stayL(), st.heroI); main.dataset.i = st.heroI;
+      const c = $(".sv-hcount"); if (c) c.textContent = `${st.heroI + 1} / ${n}`;
+    }
     else if (act === "ul-more") { const b2 = el.closest(".sv-ulist"); const open = b2.classList.toggle("all"); el.setAttribute("aria-expanded", open); el.textContent = open ? "פחות" : "מה עוד יש פה?"; }
     else if (act === "sl") { const tr = el.closest(".sv-sl").querySelector(".sv-sl-track"); const w = tr.clientWidth; tr.scrollBy({ left: -Number(el.dataset.dir) * w, behavior: stillMotion() ? "auto" : "smooth" }); }
     else if (act === "pick-next") { st.ci = el.dataset.ci; st.co = el.dataset.co; refreshBooking(); const sec = $("#pane-units"); if (sec) sec.scrollIntoView({ behavior: "smooth", block: "start" }); }
