@@ -3236,3 +3236,44 @@ html.sheet-open { overflow: hidden; }
 .sv-sheet.compact .bk-last legend i { display: none; }
 .sv-sheet.compact .bk-last { padding-top: 0; }
 .sv-ub-dates { white-space: nowrap; font-size: .88rem; }
+
+/* העובדות בתוך הפאנל העליון */
+.sv-pfacts { margin: 18px 0 0; padding: 14px 6px 4px; grid-template-columns: repeat(auto-fit, minmax(72px, 1fr)); gap: 8px 4px; border-radius: 14px; background: var(--white); box-shadow: 0 1px 2px rgba(20, 30, 50, .04), 0 6px 18px -12px rgba(20, 30, 50, .2); }
+.sv-pfacts .fact { padding: 0 2px 8px; }
+.sv-pfacts .pic { width: 22px; height: 22px; margin-bottom: 2px; }
+.sv-pfacts b { font-size: .9rem; }
+.sv-pfacts span { font-size: .7rem; }
+.sv-panel .sv-badges { padding-top: 14px; }
+
+/* כמה יחידות: כרטיסים קטנים, עד 3 בשורה */
+.sv-units-list.n2, .sv-units-list.n3 { display: grid; gap: 16px; margin-top: 14px; align-items: start; }
+.sv-units-list.n2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.sv-units-list.n3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.sv-ublock.compact { display: flex; flex-direction: column; margin: 0; padding: 0 0 16px; overflow: hidden; border-radius: 18px; }
+.sv-ublock.compact .sv-uhead { order: 1; padding: 14px 16px 0; }
+.sv-ublock.compact .sv-uhead h3 { font-size: 1.12rem; }
+.sv-ublock.compact .sv-unum { min-width: 40px; height: 26px; font-size: .76rem; }
+.sv-ublock.compact .sv-uspec { order: 2; padding: 0 16px; font-size: .8rem; gap: 2px 10px; margin-top: 6px; }
+.sv-ublock.compact .sv-udesc { order: 3; padding: 0 16px; font-size: .86rem; margin-top: 6px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.sv-ublock.compact .sv-ugrid { display: contents; }
+.sv-ublock.compact .sv-ucol { display: contents; }
+.sv-ublock.compact .sv-sl { order: 0; border-radius: 0; }
+.sv-ublock.compact .sv-sl-track { aspect-ratio: 16 / 10; }
+.sv-ublock.compact .sv-ulist { order: 4; padding: 12px 16px 0; }
+.sv-ublock.compact .sv-ul-h { display: none; }
+.sv-ublock.compact .sv-tl-h { font-size: .82rem; margin-bottom: 6px; }
+.sv-ublock.compact .sv-tl ul { gap: 6px; margin-bottom: 8px; }
+.sv-ublock.compact .sv-tl li { font-size: .84rem; }
+.sv-ublock.compact .sv-ul-more { margin-top: 2px; min-height: 34px; font-size: .82rem; }
+.sv-ublock.compact .sv-ubook { order: 5; margin: 14px 16px 0; padding: 12px; grid-template-columns: 70px minmax(0, 1fr); grid-template-areas: "g d" "p p" "price price" "acts acts"; }
+.sv-ublock.compact .sv-ubook:not(:has(.sv-ub-pkg)) { grid-template-areas: "g d" "price price" "acts acts"; }
+.sv-ublock.compact .sv-ub-price { flex-direction: row; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 2px 8px; }
+.sv-ublock.compact .sv-ub-price > b { font-size: 1.3rem; margin-inline-start: auto; }
+.sv-ublock.compact .sv-ub-acts { flex-direction: column; align-items: stretch; gap: 8px; }
+.sv-ublock.compact .sv-ub-go { width: 100%; min-width: 0; }
+.sv-ublock.compact .sv-ub-call { justify-content: center; }
+.sv-ublock.compact.on > .sv-uhead h3::after { content: none; }
+@media (max-width: 1100px) { .sv-units-list.n3 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 700px) { .sv-units-list.n2, .sv-units-list.n3 { grid-template-columns: 1fr; } }
+.sv-panel .sv-pfacts { grid-template-columns: repeat(var(--n, 5), minmax(0, 1fr)); }
+@media (max-width: 420px) { .sv-panel .sv-pfacts { grid-template-columns: repeat(3, minmax(0, 1fr)); } }

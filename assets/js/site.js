@@ -1233,12 +1233,17 @@
   /* יחידה בסגנון "מה במתחם": שורת מאפיינים, רשימת מתקנים לפי קבוצות עם קו מקווקו, גלריה מתחלפת ופס הזמנה קטן */
   function unitBlock(l, u, nUnits, typ, idx) {
     const st = S.stay, t = T.termsOf(l);
-    const keys = (u.amenities || []).length ? u.amenities : (l.amenities || []);
-    const grp = T.AMENITY_GROUPS.map((g) => ({ g, items: T.AMENITIES.filter((a) => a.group === g.key && keys.includes(a.key)) })).filter((x) => x.items.length);
+    /* מה שביחידה עצמה, ואחריו מה שמשותף לכל המתחם (חניה, בריכה, נוף...) כדי שכל צימר יציג תמונה מלאה */
+    const own = (u.amenities || []).length ? u.amenities : (l.amenities || []);
+    const shared = nUnits > 1 ? (l.amenities || []).filter((k) => !own.includes(k)) : [];
+    const grp = T.AMENITY_GROUPS.map((g) => ({ g, items: T.AMENITIES.filter((a) => a.group === g.key && own.includes(a.key)) })).filter((x) => x.items.length);
+    const sharedItems = T.AMENITIES.filter((a) => shared.includes(a.key));
+    if (sharedItems.length) grp.push({ g: { name: "משותף לכל המתחם" }, items: sharedItems });
+    const compact = nUnits > 1;
     const total = grp.reduce((n, x) => n + x.items.length, 0);
     let k = 0;
-    const SHOW = 9;
-    const spec = [
+    const SHOW = compact ? 5 : 9;
+    const specAll = [
       nUnits > 1 && `${esc(typ.name)} אחת מסוג זה`,
       `עד ${u.guests_max} אורחים`,
       u.bedrooms && plural.bedrooms(u.bedrooms),
@@ -1247,6 +1252,7 @@
       u.size && `${u.size} מ״ר`,
       (t.packages || []).length && "ארוחות בתוספת תשלום"
     ].filter(Boolean);
+    const spec = compact ? specAll.filter((x) => !/אחת מסוג זה|בתוספת תשלום/.test(x)).slice(0, 4) : specAll;
     const ph = (u.photos || []).length ? u.photos.map((p) => T.img(p, 900)) : T.photosOf(l).slice(0, 6).map((p) => p.src);
     const picked = st.rooms.find((r) => r.unitId === u.id);
     const ugv = (st.ubGuests || {})[u.id] || (picked ? picked.guests : Math.min(2, u.guests_max));
@@ -1255,7 +1261,7 @@
     const q = st.ci && st.co ? T.quote(l, st.ci, st.co, { unitId: u.id, guests: (st.ubGuests || {})[u.id] || (picked ? picked.guests : Math.min(2, u.guests_max)), pkg: st.pkg, benefit: st.benefit }) : null;
     const free = !(st.ci && st.co) || T.unitFree(u, st.ci, st.co);
     const bens = T.benefitsOf ? T.benefitsOf(l) : [];
-    return `<article class="sv-ublock${picked ? " on" : ""}" id="unit-${esc(u.id)}">
+    return `<article class="sv-ublock${picked ? " on" : ""}${compact ? " compact" : ""}" id="unit-${esc(u.id)}">
       <div class="sv-uhead">${nUnits > 1 ? `<span class="sv-unum" aria-label="יחידה ${idx + 1} מתוך ${nUnits}">${idx + 1}/${nUnits}</span>` : ""}<h3>${esc(nUnits > 1 ? u.name : l.name)}</h3></div>
       <p class="sv-uspec">${spec.map((x) => `<span>${I("check")}${x}</span>`).join("")}</p>
       ${u.desc ? `<p class="sv-udesc">${esc(u.desc)}</p>` : ""}
@@ -1409,11 +1415,11 @@
           <nav class="crumbs" aria-label="פירורי לחם"><a href="#">ראשי</a><span>›</span><a href="#area-${reg.area}">${esc(typ.plural)} ב${esc(T.AREAS[reg.area])}</a><span>›</span><a href="#region-${reg.key}">${esc(reg.name)}</a><span>›</span><a href="#town-${encodeURIComponent(l.settlement)}">${esc(l.settlement)}</a></nav>
           <h1>${esc(l.name)}</h1>
           ${l.tagline ? `<p class="sv-sub">${esc(l.tagline)}</p>` : ""}
-          <p class="sv-rate-line">${rt ? `<a class="sv-rate" href="#reviews" data-act="jump" data-to="reviews"><span class="sv-stars" aria-hidden="true">${I("star").repeat(5)}</span><b>${rt.avg.toFixed(1)}</b><span>· ${rt.n} חוות דעת</span></a>` : `<span class="sv-new">חדש באתר</span>`}</p>
+          <p class="sv-rate-line">${rt ? `<a class="sv-rate" href="#reviews" data-act="jump" data-to="reviews"><span class="sv-stars" aria-hidden="true">${I("star").repeat(5)}</span><b>${rt.avg.toFixed(1)}</b><span>· ${rt.n} חוות דעת</span></a>` : badges.some((b) => /חדש/.test(b.t)) ? "" : `<span class="sv-new">חדש באתר</span>`}</p>
           <dl class="sv-info">
             <div><dt>איפה בארץ?</dt><dd>${esc(l.settlement)} · ${esc(reg.name)}</dd></div>
             ${fit.length ? `<div><dt>מתאים ל:</dt><dd>${esc(fit.slice(0, 2).map((x) => x.name).join(", "))}</dd></div>` : ""}
-            <div><dt>${units.length > 1 ? `כמה ${esc(typ.plural)}?` : "כמה אורחים?"}</dt><dd>${units.length > 1 ? `${units.length} ${esc(typ.plural)}` : `עד ${T.capacity(l)} אורחים`}</dd></div>
+            ${units.length > 1 ? `<div><dt>כמה ${esc(typ.plural)}?</dt><dd>${units.length} ${esc(typ.plural)}</dd></div>` : ""}
             ${d.host_name ? `<div><dt>המארחים:</dt><dd>${esc(d.host_name)}</dd></div>` : ""}
           </dl>
           ${(() => { const nf = T.nextFreeNights(l, 21, 2); return nf.length ? `<div class="sv-next"><p class="sv-next-h">${I("calendar")}זמינות לתאריכים הקרובים</p>${nf.map((x) => `<button type="button" class="sv-next-row" data-act="pick-next" data-ci="${x.ci}" data-co="${x.co}"><span>${x.nights > 1 ? `${plural.nights(x.nights)}` : "לילה"} · ${T.fmtShort(x.ci)}${x.nights > 1 ? `–${T.fmtShort(x.co)}` : ""}</span><b><small>החל מ־</small>${T.money(x.total)}</b></button>`).join("")}</div>` : ""; })()}
@@ -1422,6 +1428,7 @@
             <button class="sv-circ" type="button" data-act="save" data-id="${esc(l.id)}" aria-pressed="${saved}" aria-label="${saved ? "הסרה מהמועדפים" : "שמירה למועדפים"}">${I("heart")}<span>${saved ? "נשמר" : "אהבתי"}</span></button>
             <button class="sv-circ" type="button" data-act="share" aria-label="שיתוף">${I("share")}<span>שיתוף</span></button>
           </div>
+          ${(() => { const pf = factList.filter(([pic]) => pic !== "fact-units"); return `<ul class="sv-facts sv-pfacts" aria-label="בקצרה" style="--n:${pf.length}">${pf.map(([pic, v, lab]) => `<li class="fact">${T.pic(pic)}<b>${esc(String(v))}</b><span>${esc(lab)}</span></li>`).join("")}</ul>`; })()}
           ${badges.length ? `<div class="sv-badges">${badges.slice(0, 3).map((b) => `<span class="badge b-${b.k}">${I(b.icon)}${esc(b.t)}</span>`).join("")}</div>` : ""}
         </div>
         <div class="sv-media">
@@ -1433,13 +1440,9 @@
       <button type="button" class="sv-band" data-act="check-avail"><b>בצעו הזמנה בקלות</b><span>מתי החופשה שלכם?</span>${I("chev-d")}</button>
       <div class="stay-layout sv-layout">
         <div class="sv-main st-panes">
-          <section class="st-pane sv-card sv-facts-card" id="pane-over" aria-label="בקצרה">
-            <ul class="sv-facts">${factList.map(([pic, v, lab]) => `<li class="fact">${T.pic(pic)}<b>${esc(String(v))}</b><span>${esc(lab)}</span></li>`).join("")}</ul>
-          </section>
-          ${lm || l.deal_label || benefits.length ? `<div class="sv-deals">
+          ${lm || l.deal_label ? `<div class="sv-deals">
             ${lm ? `<p class="sv-deal lm">${I("bolt")}<b>דקה 90 · ‎-${l.lastminute_pct}%</b><span>על לילות ${T.lastMinuteNights().map(T.fmtLong).join(" ו")}, אם עדיין פנויים</span></p>` : ""}
             ${l.deal_label ? `<p class="sv-deal">${I("tag")}<b>${esc(l.deal_label)}</b><span>${esc(l.deal_text)}</span></p>` : ""}
-            ${benefits.length ? `<p class="sv-deal benefit">${I("badge")}<b>הטבות</b><span>${benefits.map((b) => `${b.pct}% ל${b.name}`).join(" · ")}</span></p>` : ""}
           </div>` : ""}
           <section class="sv-sec" id="about" aria-labelledby="h-about"><header class="sv-h"><h2 id="h-about">על המקום</h2></header>
             <div class="prose clamp sv-about" id="about-text">${desc || `<p>${esc(l.tagline || "")}</p>`}</div>${(l.description || "").length > 300 ? `<button type="button" class="link-btn sv-more" data-act="more-desc" aria-expanded="false" aria-controls="about-text">קראו עוד</button>` : ""}
@@ -1448,16 +1451,15 @@
           </section>
           <section class="st-pane sv-sec" id="pane-units" aria-label="מה במתחם">
             <h2 class="sv-band-h">${I("trophy")}מה ב${units.length > 1 ? "מתחם" : esc(typ.name)}?</h2>
-            <div class="sv-units-list">${units.map((u, i) => unitBlock(l, u, units.length, typ, i)).join("")}</div>
+            <div class="sv-units-list n${Math.min(3, units.length)}">${units.map((u, i) => unitBlock(l, u, units.length, typ, i)).join("")}</div>
           </section>
           <section class="st-pane sv-sec" id="pane-amen" aria-label="עוד במקום">
-            ${units.length > 1 && groups.length ? `${H("במתחם עצמו", "משותף לכל היחידות")}<div class="sv-amen">${groups.map(({ g, items }) => `<div class="sv-card sv-agroup"><h3>${esc(g.name)}</h3><ul>${items.map((m, i) => `<li ${i >= AMEN_SHOW ? 'class="more"' : ""}>${T.pic(m.pic)}<span>${esc(m.name)}</span></li>`).join("")}</ul></div>`).join("")}</div>
-              ${groups.some(({ items }) => items.length > AMEN_SHOW) ? `<button type="button" class="btn btn-line btn-sm sv-amen-all" data-act="amen-all" aria-expanded="false">הצגת כל ${groups.reduce((n2, x) => n2 + x.items.length, 0)} המאפיינים</button>` : ""}` : ""}
+            ${H("עוד על האירוח")}
             ${(d.included || []).length ? `<div class="sv-sub"><h3>כלול באירוח</h3><p class="incl">${d.included.map((x) => `<span>${I("check")}${esc(x)}</span>`).join("")}</p></div>` : ""}
             ${(t.packages || []).length || (l.extras || []).length ? `<div class="sv-sub"><h3>תוספות בתשלום</h3><div class="extra-list">${(t.packages || []).map((p) => `<div><span>${esc(p.name)}</span><b>${T.money(p.price)} <small>${esc(T.statusName(T.EXTRA_PER, p.per))}</small></b></div>`).join("")}${(l.extras || []).map((x) => `<div><span>${esc(x.name)}</span><b>${Number(x.price) ? `${T.money(x.price)} <small>${esc(T.statusName(T.EXTRA_PER, x.per))}</small>` : "<small>בתיאום מראש</small>"}</b></div>`).join("")}</div></div>` : ""}
             ${fit.length ? `<div class="sv-sub"><h3>למי זה מתאים</h3><ul class="sv-fit">${fit.map((x) => `<li>${T.pic(x.pic)}<b>${esc(x.name)}</b>${x.detail ? `<span>${esc(x.detail)}</span>` : ""}</li>`).join("")}</ul></div>` : ""}
           </section>
-          <section class="st-pane sv-sec" id="pane-avail" aria-label="זמינות"><div class="stay-section" id="avail">${H("זמינות", "לוחצים על תאריך הגעה ואז על תאריך עזיבה. הטופס מתעדכן לבד")}<div id="cal">${calendarHTML(l)}</div></div></section>
+          <div id="cal" hidden></div>
           <section class="st-pane sv-sec" id="pane-prices" aria-label="מחירון">${priceTableHTML(l)}</section>
           <section class="st-pane sv-sec" id="pane-info" aria-label="תנאים">${policiesHTML(l)}${noiseHTML(l)}</section>
           <section class="st-pane sv-sec" id="pane-reviews" aria-label="חוות דעת"><div class="stay-section" id="reviews">${H("חוות דעת")}<div id="rev-host">${reviewsHTML(l)}</div></div></section>
