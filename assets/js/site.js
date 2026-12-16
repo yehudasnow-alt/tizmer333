@@ -473,7 +473,7 @@
   }
   function showCard(l) {
     const from = T.fromPrice(l), r = ratingOf(l.id), reg = T.regionOf(l.region), typ = T.typeOf(l.type), units = T.unitsOf(l), saved = S.saved.has(l.id);
-    const tags = T.AMENITY_PRIORITY.filter((a) => hasAmen(l, a)).slice(0, 3).map(T.amenityOf);
+    const tags = T.AMENITY_PRIORITY.filter((a) => hasAmen(l, a)).slice(0, 2).map(T.amenityOf);
     const fn = freeNote(l);
     const meta = [esc(reg.name), esc(l.settlement || ""), units.length > 1 ? `${units.length} יחידות` : esc(typ.name), `עד ${T.capacity(l)} אורחים`].filter(Boolean);
     return `<article class="sh-card sh2">
