@@ -3472,3 +3472,9 @@ html.sheet-open { overflow: hidden; }
 @media (max-width: 760px) { .sh2 .sh-img { aspect-ratio: 4 / 5; } .sh2 .sh-price { font-size: 1.4rem; } }
 .sh2 .sh-over .sh-tags { --icon-solid: #fff; } .sh2 .sh-over .sh-tags span { background: rgba(255, 255, 255, .18) !important; color: #fff !important; }
 body.site .sh2 .sh-over .sh-tags .pic-solid, body .sh2 .sh-over .sh-tags .pic-solid { background-color: #fff !important; opacity: 1 !important; filter: none !important; }
+.sh2 .sh-img { aspect-ratio: 5 / 3; }
+.sh2 .sh-img::after { inset: 30% 0 0; }
+.sh2 .sh-over { inset: auto 14px 12px; gap: 9px; }
+.sh2 .sh-price { font-size: 1.55rem; }
+@media (max-width: 1100px) { .sh2 .sh-img { aspect-ratio: 16 / 10; } }
+@media (max-width: 760px) { .sh2 .sh-img { aspect-ratio: 4 / 3; } }
