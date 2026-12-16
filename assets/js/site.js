@@ -259,13 +259,21 @@
         ${n > 1 ? `<span class="cm-nav"><button type="button" data-act="cimg" data-id="${esc(l.id)}" data-d="-1" aria-label="התמונה הקודמת של ${esc(l.name)}">${I("chev-r")}</button><button type="button" data-act="cimg" data-id="${esc(l.id)}" data-d="1" aria-label="התמונה הבאה של ${esc(l.name)}">${I("chev-l")}</button></span>${n <= 8 ? `<span class="pg-dots" data-w="14" aria-hidden="true"><i class="pg-act"></i>${photos.map((_, j) => `<b class="${j === i ? "on" : ""}"></b>`).join("")}</span>` : `<span class="cm-count" aria-hidden="true">${i + 1}/${n}</span>`}` : ""}
       </div>
       <button class="save-btn" type="button" data-act="save" data-id="${esc(l.id)}" aria-pressed="${saved}" aria-label="${saved ? "הסרה מהמועדפים" : "הוספה למועדפים"}: ${esc(l.name)}">${I("heart")}</button>
-      <div class="card-body">
-        <div class="cw-top"><div class="cw-title"><h3><a href="#stay-${esc(l.id)}">${esc(l.name)}</a></h3><p class="cw-place">${I("pin")}${esc(l.settlement || reg.name)}${l.settlement ? ` · ${esc(reg.name)}` : ""}</p></div>
-          ${r ? `<span class="cw-score" title="${plural.reviews(r.n)}"><b>${sc.toFixed(1)}</b><span>${T.scoreLabel(sc)}<small>${plural.reviews(r.n)}</small></span></span>` : T.isNewListing(l) ? `<span class="cw-new">חדש באתר</span>` : ""}</div>
-        <p class="cw-meta">${meta.map((m) => `<span>${m}</span>`).join("")}</p>
-        ${amen.length ? `<p class="cw-amen">${amen.map((a) => `<span>${T.pic(a.pic)}${esc(a.name)}</span>`).join("")}</p>` : ""}
-        ${hl}
-        <div class="card-foot">${av}<div class="cw-buy">${priceHTML(l)}<span class="go-cta" aria-hidden="true">לפרטים${I("chev-l")}</span></div></div>
+      <div class="card-body cw-body">
+        <div class="cw-main">
+          <h3><a href="#stay-${esc(l.id)}">${esc(l.name)}</a></h3>
+          <p class="cw-place">${I("pin")}${esc(l.settlement || reg.name)}${l.settlement ? ` · ${esc(reg.name)}` : ""}</p>
+          <div class="cw-det">
+            <p class="cw-meta">${meta.map((m) => `<span>${m}</span>`).join("")}</p>
+            ${amen.length ? `<p class="cw-amen">${amen.map((a) => `<span>${T.pic(a.pic)}${esc(a.name)}</span>`).join("")}</p>` : ""}
+            ${hl}
+            ${av}
+          </div>
+        </div>
+        <div class="cw-side">
+          ${r ? `<span class="cw-score" title="${plural.reviews(r.n)}"><span>${T.scoreLabel(sc)}<small>${plural.reviews(r.n)}</small></span><b>${sc.toFixed(1)}</b></span>` : T.isNewListing(l) ? `<span class="cw-new">חדש באתר</span>` : "<span></span>"}
+          <div class="cw-buy">${priceHTML(l)}<span class="go-cta" aria-hidden="true">לפרטים וזמינות${I("chev-l")}</span></div>
+        </div>
       </div>
     </article>`;
   }
@@ -809,7 +817,15 @@
       return `<details class="fgroup" ${open ? "open" : ""}><summary>${esc(g.name)}</summary>${items.map((a) => chk("amenities", a.key, f.amenities.includes(a.key), T.pic(a.pic) + esc(a.name), "amenities:" + a.key)).join("")}</details>`;
     }).join("");
     return `<div class="view wrap page search-page">
-      <div class="page-head"><div class="crumbs"><a href="#">ראשי</a><span>›</span><span>חיפוש</span></div><span class="eyebrow">חיפוש מתחם</span><h1 id="search-title">${esc(searchTitle(f))}</h1></div>
+      <div class="page-head sp-head"><div class="sp-title"><div class="crumbs"><a href="#">ראשי</a><span>›</span><span>חיפוש</span></div><span class="eyebrow">חיפוש מתחם</span><h1 id="search-title">${esc(searchTitle(f))}</h1></div>
+        <form class="searchbox sp-bar" data-form="hero-search" role="search">
+          ${typePick(f.type)}
+          ${placePick(f.place)}
+          <label class="field"><span>הגעה</span><input class="input" type="date" name="ci" min="${minDate()}" value="${esc(f.ci)}"></label>
+          <label class="field"><span>עזיבה</span><input class="input" type="date" name="co" min="${minDate()}" value="${esc(f.co)}"></label>
+          ${guestsPop(f)}
+          <button class="btn btn-primary" type="submit">${I("search")}חיפוש</button>
+        </form></div>
       <div class="search-layout">
         <form class="filters" id="filters" data-form="filters" aria-label="סינון תוצאות">
           <div class="filters-head"><h2 style="font-size:2rem">סינון</h2><button class="icon-btn" type="button" data-act="filters-close" aria-label="סגירת הסינון">${I("x")}</button></div>
@@ -2658,7 +2674,7 @@
       if (S.filters.co && S.filters.co <= S.filters.ci) S.filters.co = "";
       S.page = 1;
       rememberSearch();
-      location.hash = "search";
+      if (location.hash === "#search") render(); else location.hash = "search";
     } else if (kind === "filters") readFilters();
     else if (kind === "book") {
       const l = stayL();
