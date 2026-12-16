@@ -462,24 +462,41 @@
     { key: "villas", eyebrow: "כולם ביחד", title: "וילות", em: "עם מקום לכולם", sub: "בריכה פרטית, דשא לילדים ושולחן ארוך לארוחת שישי. מרחב שמרגיש כמו בית, רק עם נוף.", pick: (l) => l.type === "villa" && !isEstate(l), href: "#type-villa", all: "לכל הווילות", icon: "type-villa" },
     { key: "estates", eyebrow: "חגיגה בגדול", title: "אחוזות ומתחמים", em: "לאירוע שלכם", sub: "כמה יחידות במתחם אחד: יום הולדת, סופ״ש משפחתי או חגיגה עם החברים, וכל אחד עם הפינה שלו.", pick: isEstate, href: "#type-compound", all: "לכל האחוזות והמתחמים", icon: "type-compound" }
   ];
+  /* מצב פנוי לכרטיס: פנוי הלילה, או הלילה הפנוי הקרוב בחודש הקרוב */
+  function freeNote(l) {
+    try {
+      const t = T.iso(T.today()), t1 = T.iso(T.addDays(T.today(), 1));
+      if (T.freeUnits(l, t, t1).length) return { now: true, text: "פנוי הלילה" };
+      const n = (T.nextFreeNights(l, 30, 1) || [])[0];
+      return n ? { now: false, text: `פנוי מ־${T.fmtShort(n.ci)}` } : { now: false, text: "מלא בחודש הקרוב" };
+    } catch (e) { return null; }
+  }
   function showCard(l) {
-    const from = T.fromPrice(l), r = ratingOf(l.id), reg = T.regionOf(l.region);
-    const tags = T.AMENITY_PRIORITY.filter((a) => hasAmen(l, a)).slice(0, 2).map(T.amenityOf);
-    return `<a class="sh-card" href="#stay-${esc(l.id)}" aria-label="${esc(l.name)}, ${esc(l.settlement || reg.name)}">
-      <span class="sh-img"><img src="${esc(T.thumbOf(l))}" alt="" loading="lazy" draggable="false">${r ? `<span class="sh-rate">${I("star")}${r.avg.toFixed(1)}</span>` : T.isNewListing(l) ? `<span class="sh-rate">חדש באתר</span>` : ""}</span>
-      <span class="sh-body"><b class="sh-name">${esc(l.name)}</b><span class="sh-place">${I("pin")}${esc(l.settlement || reg.name)} · ${esc(reg.name)}</span>
-        ${tags.length ? `<span class="sh-tags">${tags.map((a) => `<span>${T.pic(a.pic)}${esc(a.name)}</span>`).join("")}</span>` : ""}
-        <span class="sh-foot">${from ? `<span class="sh-price"><small>החל מ־</small>${T.money(from)}<small> ללילה</small></span>` : `<span class="sh-price"><small>בהצעה אישית</small></span>`}<span class="sh-go">לגלות${I("chev-l")}</span></span></span></a>`;
+    const from = T.fromPrice(l), r = ratingOf(l.id), reg = T.regionOf(l.region), typ = T.typeOf(l.type), units = T.unitsOf(l), saved = S.saved.has(l.id);
+    const tags = T.AMENITY_PRIORITY.filter((a) => hasAmen(l, a)).slice(0, 3).map(T.amenityOf);
+    const fn = freeNote(l);
+    const meta = [esc(reg.name), esc(l.settlement || ""), units.length > 1 ? `${units.length} יחידות` : esc(typ.name), `עד ${T.capacity(l)} אורחים`].filter(Boolean);
+    return `<article class="sh-card sh2">
+      <div class="sh-top"><h3 class="sh-name"><a class="sh-link" href="#stay-${esc(l.id)}">${esc(l.name)}</a></h3><span class="sh-meta">${meta.map((m) => `<span>${m}</span>`).join("")}</span></div>
+      <div class="sh-img"><img src="${esc(T.thumbOf(l))}" alt="" loading="lazy" draggable="false">
+        <button class="sh-save save-btn${saved ? " on" : ""}" type="button" data-act="save" data-id="${esc(l.id)}" aria-pressed="${saved}" aria-label="${saved ? "הסרה מהמועדפים" : "הוספה למועדפים"}: ${esc(l.name)}">${I("heart")}</button>
+        ${fn ? `<span class="sh-free${fn.now ? " now" : ""}">${I("calendar")}${fn.text}</span>` : ""}
+        <span class="sh-over">${from ? `<span class="sh-price"><small>החל מ־</small>${T.money(from)}<small> ללילה</small></span>` : `<span class="sh-price"><small>מחיר בהצעה אישית</small></span>`}${r ? `<span class="sh-rate">${I("star")}${r.avg.toFixed(1)}</span>` : T.isNewListing(l) ? `<span class="sh-rate">חדש באתר</span>` : ""}</span>
+      </div>
+      ${l.tagline ? `<p class="sh-tagline">${esc(l.tagline)}</p>` : ""}
+      ${tags.length ? `<span class="sh-tags">${tags.map((a) => `<span>${T.pic(a.pic)}${esc(a.name)}</span>`).join("")}</span>` : ""}
+    </article>`;
   }
   function homeShow() {
     const used = new Set();
     return SHOWS.map((g) => {
-      const list = S.listings.filter((l) => g.pick(l) && !used.has(l.id)).sort((a, b) => recScore(b) - recScore(a)).slice(0, 8);
+      const list = S.listings.filter((l) => g.pick(l) && !used.has(l.id)).sort((a, b) => recScore(b) - recScore(a)).slice(0, 6);
       if (list.length < 2) return "";
+      if (list.length > 3 && list.length < 6) list.length = 3;
       list.forEach((l) => used.add(l.id));
       return `<section class="wrap page home-show sh-${g.key}" aria-labelledby="sh-${g.key}">
         <div class="sh-head"><div><span class="eyebrow plain">${esc(g.eyebrow)}</span><h2 id="sh-${g.key}">${esc(g.title)} <em>${esc(g.em)}</em></h2><p>${esc(g.sub)}</p></div><a class="sh-all" href="${g.href}">${esc(g.all)}${I("chev-l")}</a></div>
-        <div class="sh-row">${list.map(showCard).join("")}</div></section>`;
+        <div class="sh-row sh-grid">${list.map(showCard).join("")}</div></section>`;
     }).join("");
   }
   /* ---------------------------------------------------------------- לפי סגנון: שלוש חפיסות זו לצד זו (צימרים, וילות ואחוזות, סוויטות ומתחמים)

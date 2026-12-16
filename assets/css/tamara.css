@@ -3418,3 +3418,42 @@ html.sheet-open { overflow: hidden; }
 .sv-units-list .sv-ublock:not(.compact) .sv-ub-acts { justify-self: stretch; }
 .sv-units-list .sv-ublock:not(.compact) .sv-ub-go { width: 100%; min-width: 0; justify-content: center; }
 @media (max-width: 640px) { .sv-units-list .sv-ublock:not(.compact) .sv-ubook { grid-template-columns: 74px minmax(0, 1fr); grid-template-areas: "g d" "p p" "price price" "acts acts"; } }
+/* ---- home showcase v2: bigger 3-up cards, title above photo, price + availability on the photo ---- */
+.sh-row.sh-grid { grid-auto-flow: row; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-columns: auto; gap: 34px 26px; overflow: visible; scroll-snap-type: none; padding: 4px 0 8px; margin: 0; }
+.sh2.sh-card { position: relative; aspect-ratio: auto; padding: 0; gap: 10px; background: none; box-shadow: none; border-radius: 0; }
+.sh2.sh-card:hover { transform: none; box-shadow: none; }
+.sh2 .sh-top { display: flex; flex-direction: column; gap: 3px; padding-inline: 2px; }
+.sh2 .sh-name { margin: 0; font-size: 1.28rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sh2 .sh-link { color: var(--ink); text-decoration: none; }
+.sh2 .sh-link::after { content: ""; position: absolute; inset: 0; z-index: 1; border-radius: 20px; }
+.sh2 .sh-link:focus-visible::after { outline: 3px solid var(--navy); outline-offset: 4px; }
+.sh2 .sh-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 0; font-size: .9rem; color: var(--muted); }
+.sh2 .sh-meta span + span::before { content: "•"; margin-inline: 7px; opacity: .55; }
+.sh2 .sh-meta span:last-child { color: var(--navy); font-weight: 600; }
+.sh2 .sh-img { aspect-ratio: 4 / 3; border-radius: 20px; box-shadow: 0 14px 34px -20px rgba(30, 35, 20, .45); }
+.sh2:hover .sh-img img { transform: scale(1.05); }
+.sh2 .sh-img::after { content: ""; position: absolute; inset: 55% 0 0; background: linear-gradient(to top, rgba(12, 16, 8, .72), rgba(12, 16, 8, 0)); pointer-events: none; }
+.sh2 .sh-over { position: absolute; inset: auto 14px 12px; z-index: 1; display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; color: #fff; pointer-events: none; }
+.sh2 .sh-price { color: #fff; font-size: 1.5rem; font-weight: 700; line-height: 1.1; text-shadow: 0 1px 6px rgba(0, 0, 0, .35); }
+.sh2 .sh-price small { color: rgba(255, 255, 255, .88); font-size: .8rem; font-weight: 500; }
+.sh2 .sh-rate { position: static; background: rgba(255, 255, 255, .95); }
+.sh2 .sh-save { position: absolute; top: 12px; inset-inline-end: 12px; z-index: 2; width: 42px; height: 42px; display: grid; place-items: center; border-radius: 50%; background: rgba(255, 255, 255, .94); color: var(--ink); box-shadow: 0 4px 14px -6px rgba(0, 0, 0, .35); cursor: pointer; transition: transform .2s; }
+.sh2 .sh-save:hover { transform: scale(1.08); }
+.sh2 .sh-save svg { width: 20px; height: 20px; }
+.sh2 .sh-save.on { color: #C2453A; }
+.sh2 .sh-save.on svg { fill: currentColor; }
+.sh2 .sh-free { position: absolute; top: 12px; inset-inline-start: 12px; z-index: 1; display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; background: rgba(255, 255, 255, .95); color: var(--ink); font-size: .84rem; font-weight: 600; box-shadow: 0 4px 14px -6px rgba(0, 0, 0, .3); }
+.sh2 .sh-free svg { width: 15px; height: 15px; color: var(--muted); }
+.sh2 .sh-free.now { background: var(--navy); color: #fff; }
+.sh2 .sh-free.now svg { color: #fff; }
+.sh2 .sh-tagline { margin: 0; padding-inline: 2px; color: var(--muted); font-size: .94rem; line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
+.sh2 .sh-tags { padding-inline: 2px; margin-top: 0; }
+.sh2 .sh-tags span { font-size: .82rem; padding: 4px 10px 4px 8px; }
+.home-show .sh-head { margin-bottom: 26px; }
+@media (max-width: 1100px) { .sh-row.sh-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 760px) {
+  .sh-row.sh-grid { grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: 84%; gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 4px 2px 14px; }
+  .sh2.sh-card { scroll-snap-align: start; }
+  .sh2 .sh-name { font-size: 1.15rem; }
+  .sh2 .sh-price { font-size: 1.3rem; }
+}
