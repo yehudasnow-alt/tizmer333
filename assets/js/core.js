@@ -362,6 +362,19 @@
     { label: "חנוכה 2028", from: "2028-12-12", to: "2028-12-19" }
   ];
 
+  /* הקפצות ידניות למתחם: רמה ותוקף */
+  T.BOOST_LEVELS = [
+    { key: "pin", name: "נעוץ למעלה", w: 100 },
+    { key: "up2", name: "הקפצה חזקה", w: 3 },
+    { key: "up1", name: "הקפצה", w: 1.5 },
+    { key: "down", name: "הורדה", w: -2.5 }
+  ];
+  T.boostOf = (settings, id) => {
+    const b = ((settings && settings.rot_boosts) || []).find((x) => x.id === id);
+    if (!b || (b.until && b.until < T.iso(T.today()))) return null;
+    const lv = T.BOOST_LEVELS.find((x) => x.key === b.level);
+    return lv ? Object.assign({}, b, { w: lv.w, name: lv.name }) : null;
+  };
   T.DEFAULT_SETTINGS = {
     site_name: "תמרה",
     site_tagline: "צימרים ווילות",
@@ -391,6 +404,16 @@
     auto_open_hosts: true,
     moderate: {},
     calls_count_as_leads: true,
+    /* חשיפה הוגנת והקפצות (פאנל ניהול → הגדרות → חשיפה והקפצות) */
+    rot_on: true,
+    rot_hours: 3,
+    rot_mix: 6,
+    rot_quality: 5,
+    rot_fair: 5,
+    rot_seen: 5,
+    rot_new: 5,
+    rot_sponsored: 2,
+    rot_boosts: [],
     trial_days: 30,
     grace_days: 3,
     reminder_days: [30, 7, 1],

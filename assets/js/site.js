@@ -141,7 +141,12 @@
     };
     out.sort(by[f.sort] || by.rec);
     /* במיון "מומלצים": עד 2 מקומות ממומנים בראש, וכל השאר לפי הרוטציה ההוגנת */
-    if (!f.sort || f.sort === "rec") { const sp = out.filter((l) => T.isSponsored(l)).slice(0, 2); return sp.concat(out.filter((l) => !sp.includes(l))); }
+    if (!f.sort || f.sort === "rec") {
+      const pins = out.filter((l) => { const b = T.boostOf(S.settings, l.id); return b && b.level === "pin"; });
+      const nSp = Math.min(5, Math.max(0, Number(S.settings.rot_sponsored ?? 2)));
+      const sp = out.filter((l) => T.isSponsored(l) && !pins.includes(l)).slice(0, nSp);
+      return pins.concat(sp, out.filter((l) => !pins.includes(l) && !sp.includes(l)));
+    }
     return out;
   }
   /* כמה מתחמים יישארו אם מוסיפים את הסינון הזה (המספר שליד כל אפשרות) */
@@ -468,13 +473,13 @@
   const ROT = (() => {
     let vid = T.storage.get("tamara.vid", "");
     if (!vid) { vid = Math.random().toString(36).slice(2, 10); T.storage.set("tamara.vid", vid); }
-    const win = Math.floor(Date.now() / (3 * 36e5));
     const seen = T.storage.get("tamara.seen", {}) || {};
     const now = Date.now(), pen = {};
     for (const [id, v] of Object.entries(seen)) { const age = (now - (v.t || 0)) / 864e5; if (age > 7) delete seen[id]; else pen[id] = Math.min(v.n || 0, 6) * (1 - age / 7); }
-    return { vid, win, seen, pen, pending: new Set(), counted: new Set(), timer: 0 };
+    return { vid, seen, pen, pending: new Set(), counted: new Set(), sent: new Set(), timer: 0 };
   })();
-  const rotSeed = (id) => { let h = 2166136261; for (const c of ROT.vid + "|" + ROT.win + "|" + id) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return ((h >>> 0) % 10000) / 10000; };
+  const rotWin = () => Math.floor(Date.now() / (Math.min(48, Math.max(1, Number(S.settings.rot_hours) || 3)) * 36e5));
+  const rotSeed = (id) => { let h = 2166136261; for (const c of ROT.vid + "|" + rotWin() + "|" + id) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return ((h >>> 0) % 10000) / 10000; };
   /* נרשם כמה פעמים גולש ראה מקום בראש רשימה. נכתב לאחסון בלבד ומשפיע רק מהביקור הבא, כדי שהרשימה לא תקפוץ בזמן הגלישה */
   function markSeen(ids) {
     ids.forEach((id) => ROT.pending.add(id));
@@ -482,18 +487,34 @@
     ROT.timer = setTimeout(() => {
       const now = Date.now();
       ROT.pending.forEach((id) => { if (ROT.counted.has(id)) return; ROT.counted.add(id); const v = ROT.seen[id] || { n: 0, t: now }; v.n = Math.min(8, v.n + 1); v.t = now; ROT.seen[id] = v; });
+      const fresh = [...ROT.pending].filter((id) => !ROT.sent.has(id)); fresh.forEach((id) => ROT.sent.add(id));
+      if (fresh.length && T.store.trackShows) T.store.trackShows(fresh).catch(() => {});
       ROT.pending.clear();
       T.storage.set("tamara.seen", ROT.seen);
     }, 1500);
   }
+  /* חשיפה הוגנת: כמה פחות/יותר מהממוצע מתחם הוצג בראש רשימות בשבועיים האחרונים (מהשרת) */
+  function fairTerm(l) {
+    const ex = S.exposure || {}; const ids = S.listings.map((x) => x.id);
+    if (!ids.length) return 0;
+    const tot = ids.reduce((t, id) => t + (ex[id] || 0), 0);
+    if (tot < ids.length * 3) return 0; /* עוד אין מספיק נתונים */
+    const share = (ex[l.id] || 0) / (tot / ids.length);
+    return Math.max(-1.5, Math.min(1.5, (1 - share) * 1.5));
+  }
+  const W = (k, d) => { const v = Number(S.settings[k]); return (Number.isFinite(v) ? Math.min(10, Math.max(0, v)) : d) / 5; };
   function recScore(l) {
+    const st = S.settings, on = st.rot_on !== false;
     const r = ratingOf(l.id) || { avg: 0, n: 0 };
     const bayes = r.n ? (r.avg * r.n + 4.3 * 4) / (r.n + 4) : 4.1;
-    const quality = Math.max(-0.8, Math.min(1, (bayes - 4.1) * 2));
+    const quality = Math.max(-0.8, Math.min(1, (bayes - 4.1) * 2)) * W("rot_quality", 5);
     const ageDays = l.created_at ? (Date.now() - new Date(l.created_at).getTime()) / 864e5 : 365;
-    const fresh = ageDays < 120 ? 1.4 * (1 - ageDays / 120) : 0;
-    const seenPen = (ROT.pen[l.id] || 0) * 0.8 + (S.viewed && S.viewed.has(l.id) ? 0.4 : 0);
-    return (l.featured ? 1.1 : 0) + (T.isSponsored(l) ? 0.8 : 0) + quality + fresh + rotSeed(l.id) * 3.6 - seenPen;
+    const fresh = (ageDays < 120 ? 1.4 * (1 - ageDays / 120) : 0) * W("rot_new", 5);
+    const boost = T.boostOf(st, l.id);
+    let score = (l.featured ? 1.1 : 0) + (T.isSponsored(l) ? 0.8 : 0) + quality + fresh + (boost ? boost.w : 0);
+    if (!on) return score + daySeed(l.id) * 0.3;
+    const seenPen = ((ROT.pen[l.id] || 0) * 0.8 + (S.viewed && S.viewed.has(l.id) ? 0.4 : 0)) * W("rot_seen", 5);
+    return score + rotSeed(l.id) * 3.6 * (W("rot_mix", 6) / 1.2) + fairTerm(l) * W("rot_fair", 5) - seenPen;
   }
   const recList = () => S.listings.slice().sort((a, b) => recScore(b) - recScore(a));
   function deckCard(l, i) {
@@ -2812,8 +2833,8 @@
   async function load() {
     for (let attempt = 0; ; attempt++) {
       try {
-        const [listings, settings, reviews, articles, places, top] = await Promise.all([T.store.listListings(), T.store.getSettings(), T.store.listReviews(), T.store.listArticles(), T.store.listPlaces().catch(() => []), T.store.topViewed(20).catch(() => [])]);
-        Object.assign(S, { listings, settings, reviews, articles, places, top, error: "" });
+        const [listings, settings, reviews, articles, places, top, exposure] = await Promise.all([T.store.listListings(), T.store.getSettings(), T.store.listReviews(), T.store.listArticles(), T.store.listPlaces().catch(() => []), T.store.topViewed(20).catch(() => []), (T.store.exposure ? T.store.exposure(14) : Promise.resolve({})).catch(() => ({}))]);
+        Object.assign(S, { listings, settings, reviews, articles, places, top, exposure, error: "" });
         T.SETTINGS = settings;
         computeRatings();
         break;

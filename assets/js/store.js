@@ -222,13 +222,20 @@
         row[kind] = (row[kind] || 0) + 1;
         try { persist(); } catch (e) {}
       },
+      async trackShows(ids) {
+        load();
+        const day = T.iso(T.today());
+        (ids || []).forEach((id) => { const st = (db.stats[id] = db.stats[id] || {}); const row = (st[day] = st[day] || { v: 0, p: 0, w: 0, c: 0 }); row.s = (row.s || 0) + 1; });
+        try { persist(); } catch (e) {}
+      },
+      async exposure(days) { const st = await this.stats(days || 14); const out = {}; Object.entries(st).forEach(([id, x]) => (out[id] = x.s || 0)); return out; },
       async stats(days) {
         load();
         const from = T.iso(T.addDays(T.today(), -(days || 30) + 1));
         const out = {};
         Object.entries(db.stats).forEach(([id, byDay]) => {
-          const t = (out[id] = { v: 0, p: 0, w: 0, c: 0 });
-          Object.entries(byDay).forEach(([day, r]) => { if (day >= from) { t.v += r.v || 0; t.p += r.p || 0; t.w += r.w || 0; t.c += r.c || 0; } });
+          const t = (out[id] = { v: 0, p: 0, w: 0, c: 0, s: 0 });
+          Object.entries(byDay).forEach(([day, r]) => { if (day >= from) { t.v += r.v || 0; t.p += r.p || 0; t.w += r.w || 0; t.c += r.c || 0; t.s += r.s || 0; } });
         });
         return out;
       },
@@ -538,11 +545,13 @@
       async saveArticle(a) { return save("articles", a, COLS.articles); },
       async deleteArticle(id) { ok(await sb.from("articles").delete().eq("id", id)); emit(); },
       async track(listingId, kind) { try { await sb.rpc("track_event", { p_listing: listingId, p_kind: kind }); } catch (e) {} },
+      async trackShows(ids) { try { if (ids && ids.length) await sb.rpc("track_shows", { p_ids: ids.slice(0, 40) }); } catch (e) {} },
+      async exposure(days) { try { const r = await sb.rpc("exposure", { p_days: days || 14 }); if (r.error) return {}; const out = {}; (r.data || []).forEach((x) => (out[x.listing_id] = Number(x.shows) || 0)); return out; } catch (e) { return {}; } },
       async stats(days) {
         const from = T.iso(T.addDays(T.today(), -(days || 30) + 1));
         const rows = ok(await sb.from("listing_stats").select("*").gte("day", from).limit(10000));
         const out = {};
-        rows.forEach((r) => { const t = (out[r.listing_id] = out[r.listing_id] || { v: 0, p: 0, w: 0, c: 0 }); t.v += r.views || 0; t.p += r.phone || 0; t.w += r.whatsapp || 0; t.c += r.calls || 0; });
+        rows.forEach((r) => { const t = (out[r.listing_id] = out[r.listing_id] || { v: 0, p: 0, w: 0, c: 0, s: 0 }); t.v += r.views || 0; t.p += r.phone || 0; t.w += r.whatsapp || 0; t.c += r.calls || 0; t.s += r.shows || 0; });
         return out;
       },
       async getSettings() {
@@ -622,6 +631,7 @@
         await probe("יומן פעולות", "audit_log", "id,at,actor,entity");
         await probe("מגזין", "articles", "id,published");
         await probe("סטטיסטיקות צפיות", "listing_stats", "listing_id,day,views");
+        await probe("חשיפה הוגנת (גרסה 6)", "listing_stats", "listing_id,shows");
         await probe("הגדרות האתר", "settings", "id,data");
         const v = await sb.rpc("schema_version");
         out.push({ group: "db", label: "גרסת מסד הנתונים", ok: !v.error && Number(v.data) >= T.SCHEMA_VERSION, detail: v.error ? "גרסה ישנה (לפני " + T.SCHEMA_VERSION + ")" : "גרסה " + v.data + (Number(v.data) < T.SCHEMA_VERSION ? ", נדרשת " + T.SCHEMA_VERSION : "") });

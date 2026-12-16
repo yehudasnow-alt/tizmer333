@@ -3760,3 +3760,7 @@ main#main > .search-page:first-child, .view.search-page { margin-top: 0; }
 @media (max-width: 760px) { .search-page .sp-head { padding-top: 18px; } .search-page .sp-head::before { inset-block-end: 50%; } }
 .search-page .sp-bar { box-shadow: 0 0 0 3px var(--sky), 0 18px 40px -20px rgba(0, 0, 0, .45); }
 .search-page .sp-bar .field { background: var(--sky-50); }
+.rot-sl > span { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; }
+.rot-sl > span small { grid-column: 1 / -1; color: var(--muted); font-weight: 400; font-size: .76rem; }
+.rot-sl .rot-v { min-width: 26px; text-align: center; padding: 1px 6px; border-radius: 8px; background: var(--sky-100); font-size: .82rem; }
+.rot-sl input[type="range"] { width: 100%; accent-color: var(--navy); }

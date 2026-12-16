@@ -1067,6 +1067,30 @@ grant execute on function public.is_service() to anon, authenticated, service_ro
 grant execute on function public.moderation_on() to anon, authenticated, service_role;
 grant execute on all functions in schema public to service_role;
 
+-- ===================================================================== גרסה 6
+-- חשיפה הוגנת: כמה פעמים כל מתחם הוצג בראש רשימה (עמוד הבית / חיפוש), כדי לקדם מתחמים שקיבלו פחות חשיפה
+alter table public.listing_stats add column if not exists shows integer not null default 0;
+
+create or replace function public.track_shows(p_ids text[])
+returns void language plpgsql security definer set search_path = public as $$
+begin
+  if p_ids is null or coalesce(array_length(p_ids, 1), 0) = 0 or array_length(p_ids, 1) > 40 then return; end if;
+  insert into public.listing_stats (listing_id, day, shows)
+  select l.id, current_date, 1 from public.listings l where l.active and l.id in (select distinct unnest(p_ids))
+  on conflict (listing_id, day) do update set shows = public.listing_stats.shows + 1;
+end $$;
+grant execute on function public.track_shows(text[]) to anon, authenticated;
+
+-- סך ההצגות לכל מתחם פעיל ב־N הימים האחרונים (מספרים בלבד, בלי מידע אישי)
+create or replace function public.exposure(p_days integer default 14)
+returns table (listing_id text, shows bigint) language sql stable security definer set search_path = public as $$
+  select s.listing_id, sum(s.shows)::bigint from public.listing_stats s
+  join public.listings l on l.id = s.listing_id and l.active
+  where s.day > current_date - greatest(1, least(coalesce(p_days, 14), 90))
+  group by s.listing_id
+$$;
+grant execute on function public.exposure(integer) to anon, authenticated;
+
 -- ------------------------------------------------------------ תמונות (אם לא משתמשים ב-Cloudinary)
 
 insert into storage.buckets (id, name, public) values ('photos', 'photos', true) on conflict (id) do nothing;

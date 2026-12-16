@@ -1334,7 +1334,7 @@
   function viewSettings() {
     const s = A.settings;
     const p = s.plan_prices || {};
-    return ph("הגדרות האתר", "") + tabsNav("settings", [["site", "האתר ועמוד הבית", "home"], ["design", "עיצוב וצבעים", "sparkle"], ["prices", "מחירים, חגים וקופונים", "tag"], ["hosts", "מארחים ואישורים", "users"], ["calls", "מעקב שיחות", "phone"], ["mail", "מיילים", "mail"], ["legal", "פרטים משפטיים", "shield"], ["system", "תחזוקה וגיבוי", "sliders"]], "קטגוריות הגדרות") + `
+    return ph("הגדרות האתר", "") + tabsNav("settings", [["site", "האתר ועמוד הבית", "home"], ["design", "עיצוב וצבעים", "sparkle"], ["prices", "מחירים, חגים וקופונים", "tag"], ["hosts", "מארחים ואישורים", "users"], ["exposure", "חשיפה והקפצות", "chart"], ["calls", "מעקב שיחות", "phone"], ["mail", "מיילים", "mail"], ["legal", "פרטים משפטיים", "shield"], ["system", "תחזוקה וגיבוי", "sliders"]], "קטגוריות הגדרות") + `
       <div class="set-grid ${A.tabs.settings === "all" ? "tabs-all" : ""}" data-tabpanel="settings">
       <form data-form="settings" id="settings-form" class="set-form" novalidate>
             <section class="panel" ${tabAttr("settings", "site")}><h2>שם ויצירת קשר</h2><div class="form-grid">
@@ -1367,6 +1367,7 @@
                 <div style="display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap"><label class="field" style="flex:1 1 200px"><span>כותרת</span><input class="input" data-col="${i}" data-k="title" value="${esc(c.title || "")}" maxlength="50"></label><label class="field" style="flex:2 1 240px"><span>משפט משנה</span><input class="input" data-col="${i}" data-k="sub" value="${esc(c.sub || "")}" maxlength="110"></label><button class="mini-btn" type="button" data-act="col-del" data-i="${i}" aria-label="הסרת אוסף">${I("trash")}</button></div>
                 <details${(c.ids || []).length ? "" : " open"}><summary class="hint" style="cursor:pointer;margin-top:8px">${(c.ids || []).length} מתחמים באוסף · בחירה</summary><div class="amen-picks" style="margin-top:8px">${A.listings.map((l) => `<label><input type="checkbox" data-colid="${i}" value="${esc(l.id)}" ${(c.ids || []).includes(l.id) ? "checked" : ""}>${esc(l.name)}</label>`).join("")}</div></details></div>`).join("")}
               <button class="btn btn-line btn-sm" type="button" data-act="col-add" style="justify-self:start">${I("plus")}אוסף</button></div></section>
+            ${exposurePanel(s)}
             <section class="panel" ${tabAttr("settings", "hosts")}><h2>אישור שינויים של מארחים</h2>
               <p class="muted" style="font-size:var(--t-s);margin-bottom:6px">מה שמסומן נשמר אצל המארח כ״ממתין לאישור״ ומתפרסם רק אחרי אישור שלכם ב״אישורים״. מה שלא מסומן מתעדכן באתר מיד. יומן הזמינות תמיד מתעדכן מיד.</p>
               ${T.MOD_GROUPS.map((g) => `<div class="toggle-row"><span>${esc(g.name)}<small>${esc(g.sub || [...new Set(g.fields.map((f) => f[1]))].slice(0, 7).join(", "))}</small></span><button class="switch" type="button" role="switch" aria-checked="${T.modOn(s, g.key)}" data-act="set-modg" data-k="${g.key}" aria-label="אישור לפני פרסום: ${esc(g.name)}"></button></div>`).join("")}</section>
@@ -1417,11 +1418,41 @@
       </div>`;
   }
 
+  /* חשיפה הוגנת והקפצות: משקלים כלליים + הקפצה/נעיצה/הורדה למתחם מסוים עם תוקף */
+  function exposurePanel(s) {
+    const sl = (k, label, sub, d) => { const v = s[k] ?? d; return `<label class="field rot-sl"><span>${label} <b class="rot-v" data-for="${k}">${v}</b><small>${sub}</small></span><input type="range" min="0" max="10" step="1" name="${k}" value="${esc(v)}" data-rot-sl></label>`; };
+    const boosts = s.rot_boosts || [];
+    const ex = A.stats || {};
+    const shows = A.listings.filter((l) => l.active).map((l) => ({ l, n: (ex[l.id] || {}).s || 0 })).sort((a, b) => a.n - b.n);
+    const tot = shows.reduce((t, x) => t + x.n, 0), avg = shows.length ? tot / shows.length : 0;
+    return `<section class="panel" ${tabAttr("settings", "exposure")}><h2>חשיפה הוגנת <span class="hint">איך מסדרים את המתחמים בעמוד הבית ובחיפוש (מיון ״מומלצים״)</span></h2>
+        <div class="toggle-row" style="border:0;padding-top:0"><span>רוטציה פעילה<small>כל גולש רואה סדר אחר, שמתחלף לפי הזמן שנקבע כאן. כבוי: סדר קבוע לפי איכות, חדשים והקפצות בלבד.</small></span><button class="switch" type="button" role="switch" aria-checked="${s.rot_on !== false}" data-act="set-flag" data-k="rot_on" aria-label="רוטציה פעילה"></button></div>
+        <div class="form-grid" style="grid-template-columns:repeat(2,minmax(0,1fr));margin-top:10px">
+          <label class="field"><span>כל כמה שעות הסדר מתחלף לגולש</span><input class="input num" type="number" min="1" max="48" name="rot_hours" value="${esc(s.rot_hours ?? 3)}"></label>
+          <label class="field"><span>כמה מקומות ממומנים קבועים בראש החיפוש</span><input class="input num" type="number" min="0" max="5" name="rot_sponsored" value="${esc(s.rot_sponsored ?? 2)}"></label>
+          ${sl("rot_mix", "עוצמת הערבוב", "0 = בלי ערבוב, 10 = ערבוב חזק מאוד", 6)}
+          ${sl("rot_fair", "איזון חשיפה בין כל המתחמים", "מקדם מתחמים שהוצגו פחות בשבועיים האחרונים", 5)}
+          ${sl("rot_seen", "החלפה לגולש שחוזר", "מה שגולש כבר ראה למעלה יורד אצלו בביקור הבא", 5)}
+          ${sl("rot_quality", "משקל חוות הדעת", "כמה דירוג גבוה עוזר לעלות", 5)}
+          ${sl("rot_new", "דחיפה למתחמים חדשים", "ב־4 החודשים הראשונים באתר", 5)}
+        </div></section>
+      <section class="panel" ${tabAttr("settings", "exposure")}><h2>הקפצות למתחם מסוים <span class="hint">גוברות על הרוטציה עד תאריך התוקף</span></h2>
+        <div class="rows-edit">${boosts.map((b, i) => `<div class="row-edit">
+          <label class="field" style="flex:2 1 220px"><span>מתחם</span><select class="select" data-bst="${i}" data-k="id">${A.listings.map((l) => `<option value="${esc(l.id)}" ${l.id === b.id ? "selected" : ""}>${esc(l.name)}${l.active ? "" : " (מוסתר)"}</option>`).join("")}</select></label>
+          <label class="field" style="flex:1 1 150px"><span>סוג</span><select class="select" data-bst="${i}" data-k="level">${T.BOOST_LEVELS.map((lv) => `<option value="${lv.key}" ${lv.key === b.level ? "selected" : ""}>${lv.name}</option>`).join("")}</select></label>
+          <label class="field" style="flex:1 1 150px"><span>עד תאריך (ריק = ללא הגבלה)</span><input class="input" type="date" data-bst="${i}" data-k="until" value="${esc(b.until || "")}"></label>
+          <button class="btn btn-ghost btn-sm" type="button" data-act="bst-del" data-i="${i}" aria-label="הסרת ההקפצה">${I("x")}</button>
+          ${b.until && b.until < T.iso(T.today()) ? '<span class="pill pill-muted">פג תוקף</span>' : ""}</div>`).join("")}
+          <button class="btn btn-line btn-sm" type="button" data-act="bst-add" style="justify-self:start">${I("plus")}הקפצה למתחם</button></div>
+        <p class="hint" style="margin-top:8px">״נעוץ למעלה״ מופיע ראשון בחיפוש ובאזור שלו בעמוד הבית. ״הקפצה״ ו״הקפצה חזקה״ מעלות את הסיכוי להופיע גבוה, והרוטציה עדיין פועלת. ״הורדה״ מוריד את המתחם בסדר.</p></section>
+      <section class="panel" ${tabAttr("settings", "exposure")}><h2>חשיפה ב־30 הימים האחרונים <span class="hint">כמה פעמים כל מתחם הוצג בראש רשימה${tot ? ` · ממוצע ${T.num(Math.round(avg))}` : ""}</span></h2>
+        ${tot ? `<div class="table-wrap"><table class="tbl"><thead><tr><th>מתחם</th><th>הצגות</th><th>ביחס לממוצע</th><th>צפיות בדף</th></tr></thead><tbody>${shows.map(({ l, n }) => `<tr><td>${esc(l.name)}${T.boostOf(s, l.id) ? ` <span class="pill pill-navy">${esc(T.boostOf(s, l.id).name)}</span>` : ""}${T.isSponsored(l) ? ' <span class="pill pill-info">ממומן</span>' : ""}</td><td class="num">${T.num(n)}</td><td class="num">${avg ? Math.round((n / avg) * 100) + "%" : "—"}</td><td class="num">${T.num((ex[l.id] || {}).v || 0)}</td></tr>`).join("")}</tbody></table></div>` : `<p class="muted" style="font-size:var(--t-s)">עוד אין נתוני הצגות. הם נאספים מרגע שגולשים רואים את עמוד הבית והחיפוש${T.isLive ? " (צריך להריץ פעם אחת את עדכון מסד הנתונים, גרסה 6)" : ""}.</p>`}</section>`;
+  }
   /* ================================================================ host home */
   function viewMy() {
     const advs = A.advertisers;
     const newLeads = A.leads.filter((q) => q.status === "new").length;
-    const tot = A.listings.reduce((t, l) => { const s = A.stats[l.id] || { v: 0, p: 0, w: 0 }; t.v += s.v; t.p += s.p; t.w += s.w; return t; }, { v: 0, p: 0, w: 0 });
+    const tot = A.listings.reduce((t, l) => { const s = A.stats[l.id] || { v: 0, p: 0, w: 0, s: 0 }; t.v += s.v; t.p += s.p; t.w += s.w; t.s += s.s || 0; return t; }, { v: 0, p: 0, w: 0, s: 0 });
     const since = Date.now() - 30 * 864e5;
     const leads30 = A.leads.filter((q) => new Date(q.created_at).getTime() >= since).length;
     const hasCalls = A.calls.length > 0 || A.listings.some((l) => l.tracking_phone);
@@ -1434,7 +1465,7 @@
       ${advs.map(subPanel).join("")}
       ${newLeads ? `<a class="note note-info" href="#leads" style="text-decoration:none;margin:16px 0">${I("inbox")}<span><b>${newLeads === 1 ? "פנייה חדשה אחת" : `${newLeads} פניות חדשות`}</b> מחכות לתשובה. מי שחוזר ראשון, סוגר.</span></a>` : ""}
       ${missed.length ? `<a class="note note-warn" href="#calls" style="text-decoration:none;margin:16px 0">${I("phone")}<span><b>${missed.length === 1 ? "שיחה אחת שלא נענתה" : `${missed.length} שיחות שלא נענו`}</b> בימים האחרונים. כדאי לחזור לאורחים.</span></a>` : ""}
-      <div class="panel"><h2>30 הימים האחרונים${A.listings.length > 1 ? ' <span class="hint">כל המתחמים יחד</span>' : ""}</h2><div class="stat-grid" ${hasCalls ? 'style="grid-template-columns:repeat(5,minmax(0,1fr))"' : ""}><div><b>${T.num(tot.v)}</b><span>צפיות בדפי המתחמים</span></div><div><b>${tot.p}</b><span>הצגות מספר טלפון</span></div><div><b>${tot.w}</b><span>לחיצות וואטסאפ</span></div><div><b>${leads30}</b><span>בקשות הזמנה</span></div>${hasCalls ? `<div><b>${c30.length}</b><span>שיחות (${c30.filter((c) => c.status === "answered").length} נענו)</span></div>` : ""}</div></div>
+      <div class="panel"><h2>30 הימים האחרונים${A.listings.length > 1 ? ' <span class="hint">כל המתחמים יחד</span>' : ""}</h2><div class="stat-grid" style="grid-template-columns:repeat(${hasCalls ? 6 : 5},minmax(0,1fr))"><div><b>${T.num(tot.s)}</b><span>הופעות בראש רשימות באתר</span></div><div><b>${T.num(tot.v)}</b><span>צפיות בדפי המתחמים</span></div><div><b>${tot.p}</b><span>הצגות מספר טלפון</span></div><div><b>${tot.w}</b><span>לחיצות וואטסאפ</span></div><div><b>${leads30}</b><span>בקשות הזמנה</span></div>${hasCalls ? `<div><b>${c30.length}</b><span>שיחות (${c30.filter((c) => c.status === "answered").length} נענו)</span></div>` : ""}</div></div>
       <div class="panel"><h2>${A.listings.length > 1 ? "המתחמים שלי" : "המתחם שלי"}</h2>
         ${A.listings.length ? `<div class="table-wrap"><table class="tbl"><tbody>${A.listings.map((l) => { const s = A.stats[l.id] || { v: 0 }; const cn = c30.filter((c) => c.listing_id === l.id).length; const units = T.unitsOf(l).length; return `<tr><td style="width:90px"><img class="thumb" src="${esc(T.thumbOf(l))}" alt=""></td>
           <td><a class="name" href="#edit-${esc(l.id)}">${esc(l.name)}</a><div class="sub">${esc(l.settlement || "")}${units > 1 ? ` · ${units} יחידות` : ""}${T.fromPrice(l) ? ` · החל מ־${T.money(T.fromPrice(l))} ללילה` : ""}</div></td>
@@ -2122,6 +2153,8 @@
     A.settings.lead_price_default = Number(fd.get("lead_price_default")) || 0;
     A.settings.sponsored_price = Number(fd.get("sponsored_price")) || 0;
     const int = (k, min, max, d) => { const v = fd.get(k); if (v === null) return; const n = Math.round(Number(v)); A.settings[k] = String(v).trim() === "" || !Number.isFinite(n) ? d : Math.min(max, Math.max(min, n)); };
+    int("rot_hours", 1, 48, 3); int("rot_sponsored", 0, 5, 2); ["rot_mix", "rot_fair", "rot_seen", "rot_quality", "rot_new"].forEach((k) => int(k, 0, 10, 5));
+    $$("[data-bst]", form).forEach((el) => { const b = (A.settings.rot_boosts || [])[Number(el.dataset.bst)]; if (b) b[el.dataset.k] = el.value; });
     int("trial_days", 0, 365, 30); int("grace_days", 0, 60, 3); int("review_delay_days", 0, 30, 1);
     if (fd.get("reminder_days") !== null) { const r = [...new Set(String(fd.get("reminder_days")).split(/[\s,]+/).map(Number).filter((n) => Number.isInteger(n) && n >= 0 && n <= 120))].sort((a, b) => b - a); A.settings.reminder_days = r.length ? r.slice(0, 6) : [30, 7, 1]; }
   }
@@ -2204,6 +2237,8 @@
     }
     else if (act === "place-toggle") { const pl = A.places.find((x) => x.id === id); save(() => T.store.savePlace(Object.assign({}, pl, { active: pl.active === false })), pl.active === false ? "המקום מוצג" : "המקום הוסתר"); }
     else if (act === "set-flag") { const k = el.dataset.k; A.settings[k] = A.settings[k] === false; el.setAttribute("aria-checked", A.settings[k] !== false); }
+    else if (act === "bst-add") settingsRows("rot_boosts", (rows) => rows.push({ id: (A.listings[0] || {}).id || "", level: "up1", until: "" }));
+    else if (act === "bst-del") settingsRows("rot_boosts", (rows) => rows.splice(Number(el.dataset.i), 1));
     else if (act === "col-add") settingsRows("collections", (rows) => rows.push({ id: T.uid("c"), title: "", sub: "", ids: [] }));
     else if (act === "col-del") settingsRows("collections", (rows) => rows.splice(Number(el.dataset.i), 1));
     else if (act === "toggle") {
@@ -2502,6 +2537,7 @@
     else if (act === "do-reset-demo" || act === "do-clear-demo") { A.drafts = {}; save(() => (act === "do-reset-demo" ? T.store.reset() : T.store.clearDemo()), "בוצע"); }
   });
   document.addEventListener("input", (e) => {
+    if (e.target.matches && e.target.matches("[data-rot-sl]")) { const o = document.querySelector(`.rot-v[data-for="${e.target.name}"]`); if (o) o.textContent = e.target.value; }
     const t = e.target;
     if (t.name === "pw1") { const ul = t.form && t.form.querySelector(".pw-rules"); if (ul) ul.innerHTML = pwRules(t.value); }
     else if (t.closest("#look-design")) { readLookForm(); lookPreview(); }
@@ -2718,6 +2754,7 @@
       if (!s.site_name) s.site_name = T.DEFAULT_SETTINGS.site_name;
       s.holidays = (s.holidays || []).filter((h) => h.from && h.to).sort((a, b) => a.from.localeCompare(b.from));
       s.coupons = (s.coupons || []).filter((c) => c.code && c.pct);
+      s.rot_boosts = (s.rot_boosts || []).filter((b) => b.id && T.BOOST_LEVELS.some((x) => x.key === b.level)).map((b) => ({ id: b.id, level: b.level, until: b.until || "" }));
       s.collections = (s.collections || []).filter((c) => String(c.title || "").trim() && (c.ids || []).length).map((c) => ({ id: c.id || T.uid("c"), title: c.title.trim(), sub: String(c.sub || "").trim(), ids: c.ids }));
       try { await T.store.saveSettings(s); await reload(); rerenderKeepScroll(); T.toast("ההגדרות נשמרו"); }
       catch (ex) { fail("השמירה נכשלה", ex); }
