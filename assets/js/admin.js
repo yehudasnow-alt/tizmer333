@@ -1460,19 +1460,28 @@
     const missed = A.calls.filter((c) => c.status !== "answered" && Date.now() - new Date(c.started_at).getTime() < 3 * 864e5);
     const many = A.listings.length > 1 || A.listings.some((l) => T.unitsOf(l).length > 1);
     const canAdd = advs[0] && ["active", "trial"].includes(advs[0].status || "active");
-    return ph(`שלום${advs[0] ? ", " + esc(advs[0].name) : ""}`, A.listings.length > 1 ? `${A.listings.length} מתחמים בחשבון אחד. כל מתחם מופיע באתר בדף משלו, וכאן רואים את כולם יחד.` : "מעדכנים מחירים, תמונות ויומן, ורואים פניות וחוות דעת מאורחים.", `${many ? `<a class="btn btn-line" href="#calendar">${I("calendar")}יומן מרוכז</a>` : ""}${canAdd ? `<button class="btn btn-primary" type="button" data-act="own-add">${I("plus")}מתחם נוסף</button>` : ""}`) + `
+    return `<div class="hd">` + ph(`שלום${advs[0] ? ", " + esc(advs[0].name) : ""}`, A.listings.length > 1 ? `${A.listings.length} מתחמים בחשבון אחד. כל מתחם מופיע באתר בדף משלו, וכאן רואים את כולם יחד.` : "מעדכנים מחירים, תמונות ויומן, ורואים פניות וחוות דעת מאורחים.", `${many ? `<a class="btn btn-line" href="#calendar">${I("calendar")}יומן מרוכז</a>` : ""}${canAdd ? `<button class="btn btn-primary" type="button" data-act="own-add">${I("plus")}מתחם נוסף</button>` : ""}`) + `
       ${A.listings.filter((l) => !l.active).map(onboarding).join("")}
-      ${advs.map(subPanel).join("")}
-      ${newLeads ? `<a class="note note-info" href="#leads" style="text-decoration:none;margin:16px 0">${I("inbox")}<span><b>${newLeads === 1 ? "פנייה חדשה אחת" : `${newLeads} פניות חדשות`}</b> מחכות לתשובה. מי שחוזר ראשון, סוגר.</span></a>` : ""}
-      ${missed.length ? `<a class="note note-warn" href="#calls" style="text-decoration:none;margin:16px 0">${I("phone")}<span><b>${missed.length === 1 ? "שיחה אחת שלא נענתה" : `${missed.length} שיחות שלא נענו`}</b> בימים האחרונים. כדאי לחזור לאורחים.</span></a>` : ""}
-      <div class="panel"><h2>30 הימים האחרונים${A.listings.length > 1 ? ' <span class="hint">כל המתחמים יחד</span>' : ""}</h2><div class="stat-grid" style="grid-template-columns:repeat(${hasCalls ? 6 : 5},minmax(0,1fr))"><div><b>${T.num(tot.s)}</b><span>הופעות בראש רשימות באתר</span></div><div><b>${T.num(tot.v)}</b><span>צפיות בדפי המתחמים</span></div><div><b>${tot.p}</b><span>הצגות מספר טלפון</span></div><div><b>${tot.w}</b><span>לחיצות וואטסאפ</span></div><div><b>${leads30}</b><span>בקשות הזמנה</span></div>${hasCalls ? `<div><b>${c30.length}</b><span>שיחות (${c30.filter((c) => c.status === "answered").length} נענו)</span></div>` : ""}</div></div>
-      <div class="panel"><h2>${A.listings.length > 1 ? "המתחמים שלי" : "המתחם שלי"}</h2>
-        ${A.listings.length ? `<div class="table-wrap"><table class="tbl"><tbody>${A.listings.map((l) => { const s = A.stats[l.id] || { v: 0 }; const cn = c30.filter((c) => c.listing_id === l.id).length; const units = T.unitsOf(l).length; return `<tr><td style="width:90px"><img class="thumb" src="${esc(T.thumbOf(l))}" alt=""></td>
-          <td><a class="name" href="#edit-${esc(l.id)}">${esc(l.name)}</a><div class="sub">${esc(l.settlement || "")}${units > 1 ? ` · ${units} יחידות` : ""}${T.fromPrice(l) ? ` · החל מ־${T.money(T.fromPrice(l))} ללילה` : ""}</div></td>
-          <td>${l.active ? '<span class="pill pill-ok">מוצג באתר</span>' : l.pending && l.pending._publish ? '<span class="pill pill-navy">נשלח לבדיקה</span>' : '<span class="pill pill-muted">עוד לא פורסם</span>'} ${contentPending(l) ? '<span class="pill pill-warn">שינויים ממתינים לאישור</span>' : ""}</td>
-          <td class="num">${T.num(s.v)} צפיות · ${leadsFor(l.id).length} פניות${hasCalls ? ` · ${cn} שיחות` : ""}</td>
-          <td><div class="acts"><a class="btn btn-primary btn-sm" href="#edit-${esc(l.id)}">${I("edit")}עריכה</a><a class="mini-btn" href="${siteURL("stay-" + l.id)}" target="_blank" rel="noopener" aria-label="צפייה באתר">${I("external")}</a></div></td></tr>`; }).join("")}</tbody></table></div>`
-        : `<div class="empty"><h3>עוד אין מתחמים בחשבון</h3><p>${canAdd ? "פותחים מתחם, ממלאים פרטים ושולחים לבדיקה." : "צוות האתר יוסיף את המתחם שלכם, ואז תוכלו לערוך אותו כאן."}</p>${canAdd ? `<button class="btn btn-primary" type="button" data-act="own-add">${I("plus")}פתיחת מתחם</button>` : ""}</div>`}</div>`;
+      ${newLeads ? `<a class="note note-info hd-note" href="#leads">${I("inbox")}<span><b>${newLeads === 1 ? "פנייה חדשה אחת" : `${newLeads} פניות חדשות`}</b> מחכות לתשובה. מי שחוזר ראשון, סוגר.</span>${I("chev-l")}</a>` : ""}
+      ${missed.length ? `<a class="note note-warn hd-note" href="#calls">${I("phone")}<span><b>${missed.length === 1 ? "שיחה אחת שלא נענתה" : `${missed.length} שיחות שלא נענו`}</b> בימים האחרונים. כדאי לחזור לאורחים.</span>${I("chev-l")}</a>` : ""}
+      <div class="hd-top">
+        ${advs.map((a) => subPanel(a).replace('<div class="panel">', '<div class="panel hd-plan">')).join("")}
+        <div class="panel hd-stats"><h2>30 הימים האחרונים${A.listings.length > 1 ? ' <span class="hint">כל המתחמים יחד</span>' : ""}</h2>
+          <div class="hd-tiles">
+            ${[["chart", T.num(tot.s), "הופעות בראש רשימות"], ["eye", T.num(tot.v), "צפיות בדפים"], ["phone", T.num(tot.p), "הצגות טלפון"], ["chat", T.num(tot.w), "לחיצות וואטסאפ"], ["inbox", T.num(leads30), "בקשות הזמנה", "#leads"]].concat(hasCalls ? [["phone", T.num(c30.length), `שיחות · ${c30.filter((c) => c.status === "answered").length} נענו`, "#calls"]] : [])
+              .map(([ic, n, lbl, href]) => `<${href ? `a href="${href}"` : "div"} class="hd-tile">${I(ic)}<b>${n}</b><span>${lbl}</span></${href ? "a" : "div"}>`).join("")}
+          </div></div>
+      </div>
+      <div class="panel hd-list"><h2>${A.listings.length > 1 ? "המתחמים שלי" : "המתחם שלי"}${A.listings.length > 1 ? ` <span class="hint">${A.listings.length}</span>` : ""}</h2>
+        ${A.listings.length ? `<div class="hd-cards">${A.listings.map((l) => { const s = A.stats[l.id] || { v: 0, s: 0 }; const cn = c30.filter((c) => c.listing_id === l.id).length; const units = T.unitsOf(l).length; const st = l.active ? '<span class="pill pill-ok">מוצג באתר</span>' : l.pending && l.pending._publish ? '<span class="pill pill-navy">נשלח לבדיקה</span>' : '<span class="pill pill-muted">עוד לא פורסם</span>'; return `<article class="hd-card">
+            <a class="hd-ph" href="#edit-${esc(l.id)}" tabindex="-1" aria-hidden="true"><img src="${esc(T.thumbOf(l))}" alt="" loading="lazy">${st}</a>
+            <div class="hd-cb"><a class="name" href="#edit-${esc(l.id)}">${esc(l.name)}</a>
+              <p class="sub">${esc(l.settlement || "")}${units > 1 ? ` · ${units} יחידות` : ""}${T.fromPrice(l) ? ` · מ־${T.money(T.fromPrice(l))}` : ""}</p>
+              ${contentPending(l) ? '<span class="pill pill-warn">שינויים ממתינים לאישור</span>' : ""}
+              <div class="hd-mini"><span><b>${T.num(s.s || 0)}</b>הופעות</span><span><b>${T.num(s.v || 0)}</b>צפיות</span><span><b>${leadsFor(l.id).length}</b>פניות</span>${hasCalls ? `<span><b>${cn}</b>שיחות</span>` : ""}</div>
+              <div class="hd-acts"><a class="btn btn-primary btn-sm" href="#edit-${esc(l.id)}">${I("edit")}עריכה</a><a class="btn btn-line btn-sm" href="#calendar">${I("calendar")}יומן</a><a class="mini-btn" href="${siteURL("stay-" + l.id)}" target="_blank" rel="noopener" aria-label="צפייה באתר: ${esc(l.name)}">${I("external")}</a></div></div>
+          </article>`; }).join("")}</div>`
+        : `<div class="empty"><h3>עוד אין מתחמים בחשבון</h3><p>${canAdd ? "פותחים מתחם, ממלאים פרטים ושולחים לבדיקה." : "צוות האתר יוסיף את המתחם שלכם, ואז תוכלו לערוך אותו כאן."}</p>${canAdd ? `<button class="btn btn-primary" type="button" data-act="own-add">${I("plus")}פתיחת מתחם</button>` : ""}</div>`}</div></div>`;
   }
   /* מארח עם כמה מתחמים: פתיחת מתחם נוסף באותו חשבון */
   function addListingModal() {
