@@ -3707,3 +3707,43 @@ body.site .cw2.card-wide { border: 1px solid var(--line) !important; }
 @media (max-width: 1100px) { .search-page .cw2.card-wide { grid-template-columns: minmax(0, 42%) minmax(0, 1fr); } }
 @media (max-width: 760px) { .search-page .cw2.card-wide { grid-template-columns: 1fr; } .cw2 .cw-body, .cw2 .cw-side { height: auto; } }
 .cw2 .cw-body { grid-template-rows: minmax(0, 1fr); align-content: stretch; } .cw2 .cw-side { height: auto; align-self: stretch; }
+/* ===================== site-wide: central axis + calmer type (Booking-like) ===================== */
+:root { --page-max: 1140px; --t-2xl: 1.55rem; --t-3xl: clamp(1.45rem, 2.1vw, 1.85rem); --t-xl: 1.3rem; }
+.topbar-in { max-width: var(--page-max); margin-inline: auto; }
+.footer-in, .footer-host { max-width: var(--page-max); }
+.page-head { padding-block: 18px 16px; }
+.page-head h1 { font-size: var(--t-3xl); }
+.sh-head h2, .home-more .sec-head h2, .section-head h2, .sec-head h2, .area-head h2, .news-band h2, .band h2 { font-size: clamp(1.35rem, 2vw, 1.7rem) !important; }
+.sh-head p, .sec-head p, .section-head p { font-size: .94rem !important; }
+.eyebrow { font-size: .8rem; }
+.hf-inner { max-width: var(--page-max); margin-inline: auto; }
+/* search page back on the central axis */
+.search-page { max-width: var(--page-max); }
+.search-page .sp-head { flex-direction: column; align-items: stretch; gap: 12px; padding-block: 16px 10px; }
+.search-page .sp-title { flex: none; order: 2; }
+.search-page .sp-bar { order: 1; padding: 5px; border-radius: 14px; gap: 5px; border: 2px solid var(--sky); }
+.search-page .sp-bar .field { padding: 6px 10px; }
+.search-page .sp-bar .btn { min-height: 48px; }
+.search-page .page-head h1 { font-size: 1.45rem; margin-top: 4px; }
+.search-page .page-head .eyebrow { display: none; }
+.search-page .search-layout { grid-template-columns: 260px minmax(0, 1fr); gap: 22px; }
+.search-page .cw2.card-wide { grid-template-columns: minmax(200px, 250px) minmax(0, 1fr); padding: 10px; border-radius: 14px; }
+.search-page .cw2 .card-media { height: 240px; border-radius: 10px; }
+.search-page .cw2 .save-btn { inset-inline-start: 222px; top: 18px; }
+.cw2 .cw-body { padding: 4px 16px 4px; gap: 14px; }
+.cw2 .cw-main h3 { font-size: 1.24rem; }
+.cw2 .cw-side { min-width: 150px; }
+.cw2 .cw-side .price b { font-size: 1.3rem; }
+.cw2 .cw-side .go-cta { padding: 9px 14px; font-size: .84rem; }
+.cw2 .cw-amen { gap: 3px 12px; font-size: .8rem; }
+.results-bar { margin-bottom: 12px; }
+@media (max-width: 1100px) { .search-page .cw2.card-wide { grid-template-columns: minmax(0, 40%) minmax(0, 1fr); } .search-page .cw2 .save-btn { inset-inline-start: calc(40% - 28px); } }
+@media (max-width: 760px) { .search-page .cw2.card-wide { grid-template-columns: 1fr; } .search-page .cw2 .save-btn { inset-inline-start: auto !important; inset-inline-end: 18px !important; } .search-page .cw2 .card-media { height: auto; } }
+.me-pill { white-space: nowrap; flex: none; }
+.topbar-in { gap: 16px; }
+.mainnav a, .mainnav button { white-space: nowrap; }
+.sv-sticky { width: min(var(--page-max), calc(100vw - 24px)); margin-inline: calc((100% - min(var(--page-max), calc(100vw - 24px))) / 2); }
+.hf-title { font-size: clamp(28px, 3.2vw, 46px); }
+.sv-band-h { font-size: 1.02rem !important; }
+.mag-card h3 { font-size: 1.12rem !important; line-height: 1.4; } .mag-card p { font-size: .88rem; }
+@media (max-width: 900px) { .search-page .search-layout { grid-template-columns: minmax(0, 1fr) !important; } }
