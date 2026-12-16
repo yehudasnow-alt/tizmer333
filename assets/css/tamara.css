@@ -3910,3 +3910,4 @@ body[data-mode] .ph h1 { font-size: 1.95rem !important; }
   .am-tabs { display: flex !important; flex-wrap: wrap; justify-content: center; }
   .am-tab { flex: 0 0 calc((100% - (var(--cols, 5) - 1) * 8px) / var(--cols, 5)); }
 }
+.search-page .sp-head { z-index: 60; }
