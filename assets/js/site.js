@@ -225,10 +225,13 @@
         <div class="card-head"><h3><a href="#stay-${esc(l.id)}">${esc(l.name)}</a></h3><span class="card-place">${esc(reg.name)}</span></div>
         <p class="card-tag">${esc(l.tagline)}</p>
         <div class="card-meta">${scoreHTML(l.id)}<span>${I("home")}${esc(typ.name)}${units.length > 1 ? ` · ${units.length} יחידות` : ""}</span><span>${I("users")}עד ${T.capacity(l)}</span>${km != null ? `<span>${I("nav")}${T.kmText(km)}${opts.km != null ? " מכאן" : " ממך"}</span>` : ""}</div>
+        ${opts.wide ? `<div class="card-row">` : ""}
         ${amen.length ? `<div class="card-amen">${amen.map((a) => `<span>${T.pic(a.pic)}${esc(a.name)}</span>`).join("")}</div>` : ""}
         ${opts.wide ? fitRow(l) : ""}
+        ${opts.wide ? `</div><div class="card-row2">` : ""}
         ${badges.length ? `<div class="badges">${badges.slice(0, opts.wide ? 4 : 3).map((b) => `<span class="badge b-${b.k}">${I(b.icon)}${esc(b.t)}</span>`).join("")}</div>` : ""}
         ${opts.near ? opts.near : opts.noFree ? "" : dated ? (units.length > 1 && freeN ? `<p class="avail-line">${I("check")}${freeN === units.length ? "כל היחידות פנויות" : plural.units(freeN) + " פנויות"} בתאריכים שלכם${freeN < units.length ? ` · עד ${freeCap} אורחים` : ""}</p>` : "") : freeNightsHTML(l)}
+        ${opts.wide ? `</div>` : ""}
         <div class="card-foot">${priceHTML(l)}${opts.wide ? `<span class="go-cta" aria-hidden="true">לפרטים והצעת מחיר${I("chev-l")}</span>` : `<span class="go-btn" aria-hidden="true">${I("fwd")}</span>`}</div>
       </div>
     </article>`;
@@ -769,10 +772,10 @@
     const groups = T.AMENITY_GROUPS.map((g, gi) => {
       const items = T.AMENITIES.filter((a) => a.group === g.key && (has.amen(a.key) || f.amenities.includes(a.key)));
       if (!items.length) return "";
-      const open = gi < 2 || items.some((a) => f.amenities.includes(a.key));
+      const open = items.some((a) => f.amenities.includes(a.key));
       return `<details class="fgroup" ${open ? "open" : ""}><summary>${esc(g.name)}</summary>${items.map((a) => chk("amenities", a.key, f.amenities.includes(a.key), T.pic(a.pic) + esc(a.name), "amenities:" + a.key)).join("")}</details>`;
     }).join("");
-    return `<div class="view wrap page">
+    return `<div class="view wrap page search-page">
       <div class="page-head"><div class="crumbs"><a href="#">ראשי</a><span>›</span><span>חיפוש</span></div><span class="eyebrow">חיפוש מתחם</span><h1 id="search-title">${esc(searchTitle(f))}</h1></div>
       <div class="search-layout">
         <form class="filters" id="filters" data-form="filters" aria-label="סינון תוצאות">
@@ -784,13 +787,14 @@
           <fieldset><legend>מי מגיע</legend><div class="row2">
             <div class="field"><span id="fa-lbl">מבוגרים</span><div class="stepper" role="group" aria-labelledby="fa-lbl"><button type="button" data-act="step" data-d="-1" aria-label="פחות">${I("minus")}</button><input name="guests" type="number" min="0" max="40" value="${f.guests || 0}" aria-labelledby="fa-lbl" inputmode="numeric"><button type="button" data-act="step" data-d="1" aria-label="יותר">${I("plus")}</button></div></div>
             <div class="field"><span id="fk-lbl">ילדים</span><div class="stepper" role="group" aria-labelledby="fk-lbl"><button type="button" data-act="step" data-d="-1" aria-label="פחות">${I("minus")}</button><input name="children" type="number" min="0" max="20" value="${f.children || 0}" aria-labelledby="fk-lbl" inputmode="numeric"><button type="button" data-act="step" data-d="1" aria-label="יותר">${I("plus")}</button></div></div></div>
-            ${T.AUDIENCE.filter((a) => has.aud(a.key) || f.audience.includes(a.key)).map((a) => chk("audience", a.key, f.audience.includes(a.key), T.pic(a.pic) + a.name, "audience:" + a.key)).join("")}${chk("couplesOnly", "1", f.couplesOnly, "לזוגות בלבד (בלי ילדים)", "couplesOnly")}${chk("quiet", "1", f.quiet, "סביבה שקטה", "quiet")}${chk("party", "1", f.party, "מותר להרעיש (מוזיקה, קריוקי, מסיבות)", "party")}</fieldset>
-          <fieldset><legend>הטבה שמגיעה לכם</legend><select class="select" name="benefit" aria-label="הטבה"><option value="">ללא</option>${T.BENEFITS.filter((b) => f.benefit === b.key || S.listings.some((l) => T.benefitsOf(l).some((x) => x.key === b.key))).map((b) => `<option value="${b.key}" ${f.benefit === b.key ? "selected" : ""}>${esc(b.name)} (${cntKey("benefit:" + b.key)})</option>`).join("")}</select><span class="hint">המחירים בתוצאות יכללו את ההנחה</span></fieldset>
-          <fieldset><legend>סוג אירוח</legend><label class="check"><input type="radio" name="type" value="" ${!f.type ? "checked" : ""}><span>הכל</span></label>${T.TYPES.filter((t) => has.type(t.key) || f.type === t.key).map((t) => `<label class="check"><input type="radio" name="type" value="${t.key}" ${f.type === t.key ? "checked" : ""}><span>${esc(t.plural)}</span>${cnt("type:" + t.key)}</label>`).join("")}</fieldset>
-          <fieldset><legend>מספר יחידות במתחם</legend><div class="pill-pick"><label><input type="radio" name="units" value="0" ${!f.units ? "checked" : ""}><span>הכל</span></label>${T.UNIT_COUNTS.map((u) => `<label><input type="radio" name="units" value="${u}" ${f.units === u ? "checked" : ""}><span>${u}+</span></label>`).join("")}</div></fieldset>
-          <fieldset><legend>מחיר ללילה באמצע שבוע</legend><input type="range" name="priceMax" min="300" max="${maxPrice}" step="50" value="${f.priceMax || maxPrice}" aria-label="מחיר מקסימלי ללילה"><span class="hint">עד <span class="range-out" id="price-out">${f.priceMax && f.priceMax < maxPrice ? T.money(f.priceMax) : "ללא הגבלה"}</span></span></fieldset>
-          <fieldset><legend>מה חשוב לכם</legend>${groups}</fieldset>
-          <fieldset><legend>מבצעים ותוויות</legend>${chk("lastminute", "1", f.lastminute, "דקה 90 לסופ״ש הקרוב", "lastminute")}${chk("deals", "1", f.deals, "דילים והטבות", "deals")}${chk("exclusive", "1", f.exclusive, "בלעדי לאתר", "exclusive")}${chk("bestPrice", "1", f.bestPrice, "מתחייבים למחיר הכי טוב", "bestPrice")}${chk("isNew", "1", f.isNew, "חדשים באתר", "isNew")}</fieldset>
+            </fieldset>
+          <details class="fsec" ${f.audience.length || f.couplesOnly || f.quiet || f.party ? "open" : ""}><summary>למי זה מתאים</summary><div class="fsec-in">${T.AUDIENCE.filter((a) => has.aud(a.key) || f.audience.includes(a.key)).map((a) => chk("audience", a.key, f.audience.includes(a.key), T.pic(a.pic) + a.name, "audience:" + a.key)).join("")}${chk("couplesOnly", "1", f.couplesOnly, "לזוגות בלבד (בלי ילדים)", "couplesOnly")}${chk("quiet", "1", f.quiet, "סביבה שקטה", "quiet")}${chk("party", "1", f.party, "מותר להרעיש (מוזיקה, קריוקי, מסיבות)", "party")}</div></details>
+          <details class="fsec" ${f.benefit ? "open" : ""}><summary>הטבה שמגיעה לכם</summary><div class="fsec-in"><select class="select" name="benefit" aria-label="הטבה"><option value="">ללא</option>${T.BENEFITS.filter((b) => f.benefit === b.key || S.listings.some((l) => T.benefitsOf(l).some((x) => x.key === b.key))).map((b) => `<option value="${b.key}" ${f.benefit === b.key ? "selected" : ""}>${esc(b.name)} (${cntKey("benefit:" + b.key)})</option>`).join("")}</select><span class="hint">המחירים בתוצאות יכללו את ההנחה</span></div></details>
+          <details class="fsec" ${f.type ? "open" : ""}><summary>סוג אירוח</summary><div class="fsec-in"><label class="check"><input type="radio" name="type" value="" ${!f.type ? "checked" : ""}><span>הכל</span></label>${T.TYPES.filter((t) => has.type(t.key) || f.type === t.key).map((t) => `<label class="check"><input type="radio" name="type" value="${t.key}" ${f.type === t.key ? "checked" : ""}><span>${esc(t.plural)}</span>${cnt("type:" + t.key)}</label>`).join("")}</div></details>
+          <details class="fsec" ${f.units ? "open" : ""}><summary>מספר יחידות במתחם</summary><div class="fsec-in"><div class="pill-pick"><label><input type="radio" name="units" value="0" ${!f.units ? "checked" : ""}><span>הכל</span></label>${T.UNIT_COUNTS.map((u) => `<label><input type="radio" name="units" value="${u}" ${f.units === u ? "checked" : ""}><span>${u}+</span></label>`).join("")}</div></div></details>
+          <details class="fsec" ${(f.priceMax && f.priceMax < maxPrice) ? "open" : ""}><summary>מחיר ללילה באמצע שבוע</summary><div class="fsec-in"><input type="range" name="priceMax" min="300" max="${maxPrice}" step="50" value="${f.priceMax || maxPrice}" aria-label="מחיר מקסימלי ללילה"><span class="hint">עד <span class="range-out" id="price-out">${f.priceMax && f.priceMax < maxPrice ? T.money(f.priceMax) : "ללא הגבלה"}</span></span></div></details>
+          <details class="fsec" ${f.amenities.length ? "open" : ""}><summary>מה חשוב לכם</summary><div class="fsec-in">${groups}</div></details>
+          <details class="fsec" ${(f.lastminute || f.deals || f.exclusive || f.bestPrice || f.isNew) ? "open" : ""}><summary>מבצעים ותוויות</summary><div class="fsec-in">${chk("lastminute", "1", f.lastminute, "דקה 90 לסופ״ש הקרוב", "lastminute")}${chk("deals", "1", f.deals, "דילים והטבות", "deals")}${chk("exclusive", "1", f.exclusive, "בלעדי לאתר", "exclusive")}${chk("bestPrice", "1", f.bestPrice, "מתחייבים למחיר הכי טוב", "bestPrice")}${chk("isNew", "1", f.isNew, "חדשים באתר", "isNew")}</div></details>
           <div class="filters-apply"><button class="btn btn-primary btn-block btn-lg" type="button" data-act="filters-close" id="apply-btn">הצגת תוצאות</button></div>
         </form>
         <div>
