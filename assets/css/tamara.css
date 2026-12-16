@@ -3911,3 +3911,6 @@ body[data-mode] .ph h1 { font-size: 1.95rem !important; }
   .am-tab { flex: 0 0 calc((100% - (var(--cols, 5) - 1) * 8px) / var(--cols, 5)); }
 }
 .search-page .sp-head { z-index: 60; }
+.search-page .sp-head { z-index: 30; }
+/* maps (Leaflet panes use z-index 400+) must never rise above the sticky header and its menus */
+.leaflet-container { isolation: isolate; z-index: 0; }
