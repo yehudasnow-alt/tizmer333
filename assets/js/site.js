@@ -2490,6 +2490,7 @@
     else if (act === "mega") { const m = $("#mega"); m.hidden = !m.hidden; el.setAttribute("aria-expanded", !m.hidden); if (!m.hidden) { const a = $("a", m); if (a) a.focus(); } }
     else if (act === "cookie-ok") { T.storage.set("tamara.cookies", true); floating(); }
     else if (act === "step") {
+      const gpop = el.closest(".guests-pop"); if (gpop) gpop.dataset.touched = "1";
       const input = el.parentElement.querySelector("input");
       const was = input.value;
       input.value = Math.max(Number(input.min) || 0, Math.min(Number(input.max) || 40, (Number(input.value) || 0) + Number(el.dataset.d)));
@@ -2720,7 +2721,12 @@
     const remember = (g) => { S.guest = g; T.storage.set("tamara.guest", g); };
     const pushMine = (lead, saved) => { S.myLeads = [Object.assign({ id: (saved && saved.id) || lead.id || T.uid("q"), created_at: new Date().toISOString(), status: "new" }, { listing_id: lead.listing_id, listing_name: lead.listing_name, check_in: lead.check_in, check_out: lead.check_out, guests: lead.guests, children: lead.children })].concat(S.myLeads).slice(0, 50); T.storage.set("tamara.myleads", S.myLeads); };
     if (kind === "hero-search") {
-      Object.assign(S.filters, defaultFilters(), { type: fd.get("type") || "", place: fd.get("place") || "", ci: fd.get("ci") || "", co: fd.get("co") || "", guests: Number(fd.get("guests")) || 0, children: Number(fd.get("children")) || 0 });
+      /* בדף החיפוש: השורה מעדכנת רק את השדות שלה, ושאר הסינונים בצד נשמרים. אורחים שלא נגעו בהם לא הופכים לסינון */
+      const inPage = form.classList.contains("sp-bar");
+      const gp = form.querySelector(".guests-pop");
+      const keepG = inPage && gp && !gp.dataset.touched && !Number(S.filters.guests);
+      const vals = { type: fd.get("type") || "", place: fd.get("place") || "", ci: fd.get("ci") || "", co: fd.get("co") || "", guests: keepG ? 0 : Number(fd.get("guests")) || 0, children: keepG ? 0 : Number(fd.get("children")) || 0 };
+      Object.assign(S.filters, inPage ? {} : defaultFilters(), vals);
       if (S.filters.co && S.filters.co <= S.filters.ci) S.filters.co = "";
       S.page = 1;
       rememberSearch();
