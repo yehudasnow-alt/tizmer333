@@ -3747,3 +3747,16 @@ body.site .cw2.card-wide { border: 1px solid var(--line) !important; }
 .sv-band-h { font-size: 1.02rem !important; }
 .mag-card h3 { font-size: 1.12rem !important; line-height: 1.4; } .mag-card p { font-size: .88rem; }
 @media (max-width: 900px) { .search-page .search-layout { grid-template-columns: minmax(0, 1fr) !important; } }
+/* search page: colored band behind title + search bar (Booking-like), more breathing room */
+.search-page .sp-head { position: relative; isolation: isolate; padding-block: 26px 8px; gap: 18px; margin-bottom: 26px; }
+.search-page .sp-head::before { content: ""; position: absolute; z-index: -1; inset: 0 0 calc(8px + 34px) 0; background: var(--navy); box-shadow: 0 0 0 100vmax var(--navy); clip-path: inset(0 -100vmax); }
+.search-page .sp-title { order: 1; color: #fff; }
+.search-page .sp-title h1 { color: #fff; font-size: 1.6rem; }
+.search-page .sp-title .crumbs, .search-page .sp-title .crumbs a, .search-page .sp-title .crumbs span { color: rgba(255, 255, 255, .82); }
+.search-page .sp-bar { order: 2; border: 3px solid var(--sky); box-shadow: 0 18px 40px -20px rgba(0, 0, 0, .45); }
+.search-page .sp-bar .field { background: var(--white); }
+.search-page .results-bar { margin-top: 4px; }
+main#main > .search-page:first-child, .view.search-page { margin-top: 0; }
+@media (max-width: 760px) { .search-page .sp-head { padding-top: 18px; } .search-page .sp-head::before { inset-block-end: 50%; } }
+.search-page .sp-bar { box-shadow: 0 0 0 3px var(--sky), 0 18px 40px -20px rgba(0, 0, 0, .45); }
+.search-page .sp-bar .field { background: var(--sky-50); }
