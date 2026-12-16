@@ -3318,3 +3318,19 @@ html.sheet-open { overflow: hidden; }
 #pane-units + .sv-deals { margin-top: 34px; }
 @media (max-width: 1100px) { .stay-v3 { --ucw: calc((var(--hw) - 20px) / 2); } .sv-units-list.grid { grid-template-columns: repeat(2, var(--ucw)); } }
 @media (max-width: 700px) { .stay-v3 { --ucw: 100%; } .sv-units-list.grid, .sv-units-list.grid.n1, .sv-units-list.grid.n2 { grid-template-columns: 1fr; } }
+/* כרטיס יחידה: התמונות לצד רשימת הפרטים, בלי חלל ריק */
+.sv-units-list.grid .sv-ublock.compact { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "head head" "spec spec" "desc desc" "list pic" "book book"; column-gap: 14px; padding: 18px 16px 16px; overflow: visible; }
+.sv-units-list.grid .sv-ublock.compact .sv-uhead { grid-area: head; padding: 0; }
+.sv-units-list.grid .sv-ublock.compact .sv-uspec { grid-area: spec; padding: 0; }
+.sv-units-list.grid .sv-ublock.compact .sv-udesc { grid-area: desc; padding: 0; }
+.sv-units-list.grid .sv-ublock.compact .sv-ulist { grid-area: list; padding: 14px 0 0; align-self: start; }
+.sv-units-list.grid .sv-ublock.compact .sv-sl { grid-area: pic; margin-top: 14px; border-radius: 14px; align-self: stretch; min-height: 240px; }
+.sv-units-list.grid .sv-ublock.compact .sv-sl-track { aspect-ratio: auto; height: 100%; position: absolute; inset: 0; }
+.sv-units-list.grid .sv-ublock.compact .sv-sl-item { height: 100%; }
+.sv-units-list.grid .sv-ublock.compact .sv-sl-btn { width: 32px; height: 32px; }
+.sv-units-list.grid .sv-ublock.compact .sv-ubook { grid-area: book; margin: 16px 0 0; }
+.sv-units-list.grid .sv-ublock.compact .sv-ul-more { margin-top: 4px; }
+@media (max-width: 460px) {
+  .sv-units-list.grid .sv-ublock.compact { grid-template-columns: 1fr; grid-template-areas: "pic" "head" "spec" "desc" "list" "book"; }
+  .sv-units-list.grid .sv-ublock.compact .sv-sl { margin: 0 0 12px; min-height: 0; aspect-ratio: 4 / 3; }
+}
