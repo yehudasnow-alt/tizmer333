@@ -1239,7 +1239,7 @@
     const grp = T.AMENITY_GROUPS.map((g) => ({ g, items: T.AMENITIES.filter((a) => a.group === g.key && own.includes(a.key)) })).filter((x) => x.items.length);
     const sharedItems = T.AMENITIES.filter((a) => shared.includes(a.key));
     if (sharedItems.length) grp.push({ g: { name: "משותף לכל המתחם" }, items: sharedItems });
-    const compact = nUnits > 1;
+    const compact = true;
     const total = grp.reduce((n, x) => n + x.items.length, 0);
     let k = 0;
     const SHOW = compact ? 7 : 9;
@@ -1443,6 +1443,10 @@
       <button type="button" class="sv-band" data-act="check-avail"><b>בצעו הזמנה בקלות</b><span>מתי החופשה שלכם?</span>${I("chev-d")}</button>
       <div class="stay-layout sv-layout">
         <div class="sv-main st-panes">
+          <section class="st-pane sv-sec" id="pane-units" aria-label="מה במתחם">
+            <h2 class="sv-band-h">${I("trophy")}מה ב${units.length > 1 ? "מתחם" : esc(typ.name)}?</h2>
+            <div class="sv-units-list grid n${Math.min(3, units.length)}">${units.map((u, i) => unitBlock(l, u, units.length, typ, i)).join("")}</div>
+          </section>
           ${lm || l.deal_label ? `<div class="sv-deals">
             ${lm ? `<p class="sv-deal lm">${I("bolt")}<b>דקה 90 · ‎-${l.lastminute_pct}%</b><span>על לילות ${T.lastMinuteNights().map(T.fmtLong).join(" ו")}, אם עדיין פנויים</span></p>` : ""}
             ${l.deal_label ? `<p class="sv-deal">${I("tag")}<b>${esc(l.deal_label)}</b><span>${esc(l.deal_text)}</span></p>` : ""}
@@ -1451,10 +1455,6 @@
             <div class="prose clamp sv-about" id="about-text">${desc || `<p>${esc(l.tagline || "")}</p>`}</div>${(l.description || "").length > 300 ? `<button type="button" class="link-btn sv-more" data-act="more-desc" aria-expanded="false" aria-controls="about-text">קראו עוד</button>` : ""}
             ${good.length ? `<ul class="good-list sv-good">${good.slice(0, 4).map((x) => `<li>${I("check")}${esc(x)}</li>`).join("")}</ul>` : ""}
             ${l.video_url ? `<div id="video" class="sv-video">${videoHTML(l)}</div>` : ""}
-          </section>
-          <section class="st-pane sv-sec" id="pane-units" aria-label="מה במתחם">
-            <h2 class="sv-band-h">${I("trophy")}מה ב${units.length > 1 ? "מתחם" : esc(typ.name)}?</h2>
-            <div class="sv-units-list grid n${Math.min(3, units.length)}">${units.map((u, i) => unitBlock(l, u, units.length, typ, i)).join("")}</div>
           </section>
           <section class="st-pane sv-sec" id="pane-amen" aria-label="עוד במקום">
             ${H("עוד על האירוח")}
