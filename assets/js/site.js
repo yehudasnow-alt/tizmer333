@@ -1239,7 +1239,7 @@
     const grp = T.AMENITY_GROUPS.map((g) => ({ g, items: T.AMENITIES.filter((a) => a.group === g.key && own.includes(a.key)) })).filter((x) => x.items.length);
     const sharedItems = T.AMENITIES.filter((a) => shared.includes(a.key));
     if (sharedItems.length) grp.push({ g: { name: "משותף לכל המתחם" }, items: sharedItems });
-    const compact = nUnits > 1;
+    const compact = false;
     const total = grp.reduce((n, x) => n + x.items.length, 0);
     let k = 0;
     const SHOW = compact ? 5 : 9;
@@ -1451,7 +1451,7 @@
           </section>
           <section class="st-pane sv-sec" id="pane-units" aria-label="מה במתחם">
             <h2 class="sv-band-h">${I("trophy")}מה ב${units.length > 1 ? "מתחם" : esc(typ.name)}?</h2>
-            <div class="sv-units-list n${Math.min(3, units.length)}">${units.map((u, i) => unitBlock(l, u, units.length, typ, i)).join("")}</div>
+            <div class="sv-units-list">${units.map((u, i) => unitBlock(l, u, units.length, typ, i)).join("")}</div>
           </section>
           <section class="st-pane sv-sec" id="pane-amen" aria-label="עוד במקום">
             ${H("עוד על האירוח")}
