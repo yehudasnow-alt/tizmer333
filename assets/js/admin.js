@@ -877,6 +877,27 @@
     const f = IS_ADMIN ? A.rf : "all";
     const list = f === "all" ? all : all.filter((r) => r.status === f);
     const lname = (id) => (A.listings.find((l) => l.id === id) || { name: "" }).name;
+    if (!IS_ADMIN) {
+      const pub = all.filter((r) => r.status === "approved");
+      const avg = pub.length ? pub.reduce((t, r) => t + Number(r.rating || 0), 0) / pub.length : 0;
+      const noReply = pub.filter((r) => !r.reply).length;
+      return `<div class="hd">` + ph("חוות דעת", "רק אורחים שההזמנה שלהם סומנה כ״נסגרה הזמנה״ מקבלים קישור לכתיבת חוות דעת.") + `
+        <div class="panel"><div class="hd-tiles">
+          <div class="hd-tile">${I("star")}<b>${avg ? T.score10(avg).toFixed(1) : "—"}</b><span>ציון ממוצע${avg ? " · " + esc(T.scoreLabel(T.score10(avg))) : ""}</span></div>
+          <div class="hd-tile">${I("chat")}<b>${pub.length}</b><span>פורסמו באתר</span></div>
+          <div class="hd-tile">${I("clock")}<b>${all.filter((r) => r.status === "pending").length}</b><span>ממתינות לאישור הצוות</span></div>
+          <div class="hd-tile">${I("edit")}<b>${noReply}</b><span>עוד בלי תגובה שלכם</span></div></div></div>
+        ${all.length ? `<div class="rv-grid">${all.map((r) => `<article class="rv-card" data-row="${esc(r.id)}">
+            <div class="rv-top"><span class="rv-stars">${T.stars(r.rating)}</span>${statusPill(r.status)}</div>
+            <div class="rv-who"><b>${esc(r.name)}</b><span>${esc(lname(r.listing_id))}${r.unit_name ? " · " + esc(r.unit_name) : ""}${r.stay_month ? " · " + esc(r.stay_month) : ""}</span></div>
+            ${r.title ? `<h3>${esc(r.title)}</h3>` : ""}
+            <p class="rv-text">״${esc(r.text)}״</p>
+            ${r.scores && Object.keys(r.scores).length ? `<div class="score-chips">${T.REVIEW_CATS.filter((c) => r.scores[c.key]).map((c) => `<span>${esc(c.name)} <b>${r.scores[c.key]}</b></span>`).join("")}</div>` : ""}
+            <label class="field rv-reply"><span>${r.reply ? "התגובה שלכם" : "הוספת תגובה"} <small>(מוצגת מתחת לחוות הדעת)</small></span><span class="copy-field"><input class="input" data-reply="${esc(r.id)}" value="${esc(r.reply || "")}" maxlength="400" placeholder="תודה רבה, שמחנו לארח!"><button class="btn btn-line btn-sm" type="button" data-act="reply" data-id="${esc(r.id)}">שמירה</button></span></label>
+            <time class="rv-date">${T.fmtStamp(r.created_at)}</time>
+          </article>`).join("")}</div>`
+        : `<div class="panel"><div class="empty"><h3>עוד אין חוות דעת</h3><p>אחרי שמסמנים פנייה כ״נסגרה הזמנה״, האורח מקבל קישור לכתוב חוות דעת.</p></div></div>`}</div>`;
+    }
     return ph("חוות דעת", "רק אורחים שההזמנה שלהם סומנה כ״נסגרה הזמנה״ מקבלים קישור לכתיבת חוות דעת.") + `
       <div class="panel">${IS_ADMIN ? `<div class="toolbar"><span class="seg-tabs" role="group">${tabs.map(([k, t]) => `<button type="button" data-act="rf" data-v="${k}" aria-pressed="${f === k}">${t} · ${k === "all" ? all.length : all.filter((r) => r.status === k).length}</button>`).join("")}</span></div>` : ""}
         ${list.length ? list.map((r) => `<div class="lead-row" data-row="${esc(r.id)}"><div>
@@ -2018,6 +2039,7 @@
     A.maps.forEach((m) => { try { m.remove(); } catch (e) {} });
     A.maps = [];
     if (!A.ready) { app.innerHTML = `<div class="login"><p class="muted">טוען…</p></div>`; return; }
+    if (A.settingsLoaded) { T.applyTheme(A.settings, { glass: false, cache: false }); if (!location.hash.startsWith("#settings")) { try { const st = document.getElementById("tm-theme"); if (st) localStorage.setItem("tm-look-adm", st.textContent); } catch (e) {} } }
     if (!A.authed) { app.innerHTML = A.gate ? viewGate() : viewLogin(); return; }
     /* מארח: קודם מאשרים את הגרסה הנוכחית של הסכם הפרסום */
     if (needsTerms()) { app.innerHTML = viewTermsGate(); document.title = "הסכם פרסום | " + A.settings.site_name; return; }
@@ -2059,7 +2081,9 @@
     app.innerHTML = shell(html);
     if ($("#editor")) bindEditor();
     if ($("#hd-prev")) heroPreview();
-    T.applyTheme(A.settings, { glass: false, cache: false });
+    if (A.settingsLoaded) T.applyTheme(A.settings, { glass: false, cache: false });
+    /* הצבעים נשמרים לפתיחה הבאה של הפאנל (בלי שינויים שעוד לא נשמרו בעורך העיצוב), כדי שלא יהבהבו הצבעים הישנים */
+    if (!$("#lk-frame") && !$("#hd-prev") && A.settingsLoaded) { try { const st = document.getElementById("tm-theme"); if (st) localStorage.setItem("tm-look-adm", st.textContent); } catch (e) {} }
     const lf = $("#lk-frame");
     if (lf) {
       lf.addEventListener("load", () => { lookPreview(); setTimeout(lookPreview, 400); setTimeout(lookPreview, 1500); });
@@ -2801,6 +2825,7 @@
     }
     render();
     try { A.settings = await T.store.getSettings(); T.SETTINGS = A.settings; } catch (e) {}
+    A.settingsLoaded = true;
     if (!IS_ADMIN && !T.isLive) A.advertisers = await T.store.listAdvertisers();
     try { A.authed = await checkAuth(); } catch (e) { A.authed = false; }
     if (A.authed) await reload();

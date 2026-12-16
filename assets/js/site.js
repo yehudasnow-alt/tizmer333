@@ -2383,7 +2383,7 @@
     const waits = [];
     if (img && !img.complete && img.decode) waits.push(img.decode().catch(() => {}));
     if ($(".hf-title") && document.fonts && document.fonts.ready) waits.push(document.fonts.ready);
-    if (waits.length) Promise.race([Promise.all(waits), new Promise((r) => setTimeout(r, 1400))]).then(go);
+    if (waits.length) Promise.race([Promise.all(waits), new Promise((r) => setTimeout(r, 250))]).then(go);
     else go();
   }
   /* סרטון הרקע בפתיח: קובץ קטן לטלפון וגדול למחשב. מי שביקש בלי תנועה או חוסך נתונים רואה את התמונה בלבד */
@@ -2830,13 +2830,39 @@
   window.addEventListener("scroll", () => { const tb = $("#topbar"); if (tb) tb.classList.toggle("scrolled", window.scrollY > 10); }, { passive: true });
 
   /* ---------------------------------------------------------------- boot */
+  /* מטמון נתונים: בביקור חוזר האתר עולה מיד מהנתונים הקודמים, ומתעדכן ברקע מהשרת */
+  const DATA_KEY = "tm-data-v1";
+  let firstLoad = true;
+  function cacheData() {
+    if (!T.isLive) return;
+    try { localStorage.setItem(DATA_KEY, JSON.stringify({ t: Date.now(), d: { listings: S.listings, settings: S.settings, reviews: S.reviews, articles: S.articles, places: S.places, top: S.top, exposure: S.exposure } })); } catch (e) { try { localStorage.removeItem(DATA_KEY); } catch (x) {} }
+  }
   async function load() {
+    if (firstLoad && T.isLive && !PREVIEW) {
+      firstLoad = false;
+      let c = null; try { c = JSON.parse(localStorage.getItem(DATA_KEY) || "null"); } catch (e) {}
+      if (c && c.d && Array.isArray(c.d.listings) && Date.now() - c.t < 3 * 864e5) {
+        Object.assign(S, c.d, { error: "" }); T.SETTINGS = S.settings; computeRatings(); S.loaded = true;
+        /* רענון ברקע: אם משהו השתנה בשרת, מציירים מחדש */
+        setTimeout(async () => {
+          const before = JSON.stringify([S.listings, S.settings, S.reviews.length, S.articles.length]);
+          await loadFresh();
+          if (!S.error && JSON.stringify([S.listings, S.settings, S.reviews.length, S.articles.length]) !== before) { T.applyTheme(S.settings, { cache: true }); const y = scrollY; await render(); scrollTo(0, y); }
+        }, 0);
+        return;
+      }
+    }
+    firstLoad = false;
+    return loadFresh();
+  }
+  async function loadFresh() {
     for (let attempt = 0; ; attempt++) {
       try {
         const [listings, settings, reviews, articles, places, top, exposure] = await Promise.all([T.store.listListings(), T.store.getSettings(), T.store.listReviews(), T.store.listArticles(), T.store.listPlaces().catch(() => []), T.store.topViewed(20).catch(() => []), (T.store.exposure ? T.store.exposure(14) : Promise.resolve({})).catch(() => ({}))]);
         Object.assign(S, { listings, settings, reviews, articles, places, top, exposure, error: "" });
         T.SETTINGS = settings;
         computeRatings();
+        cacheData();
         break;
       } catch (e) {
         /* תקלה זמנית (רשת חלשה, שרת עמוס לרגע): עוד שני ניסיונות בשקט לפני שמציגים שגיאה */
