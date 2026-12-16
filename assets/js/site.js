@@ -1051,8 +1051,8 @@
     let quote = "";
     if (q) {
       const alt = q.conflicts.length ? T.altDates(l, st.ci, st.co, st.rooms.map((r) => r.unitId)) : null;
-      quote = `<div class="quote" aria-live="polite">${q.lines.map((x) => `<div class="${x.amount < 0 ? "neg" : ""}"><span>${esc(x.label)}</span><span>${x.amount < 0 ? "−" : ""}${T.money(Math.abs(x.amount))}</span></div>`).join("")}
-        <div class="total"><span>הערכת מחיר לשהייה</span><b>${T.money(q.total)}</b></div></div>
+      quote = `<div class="quote" aria-live="polite"><details class="q-lines"><summary>פירוט המחיר</summary>${q.lines.map((x) => `<div class="${x.amount < 0 ? "neg" : ""}"><span>${esc(x.label)}</span><span>${x.amount < 0 ? "−" : ""}${T.money(Math.abs(x.amount))}</span></div>`).join("")}</details>
+        <div class="total"><span>סה״כ לשהייה</span><b>${T.money(q.total)}</b></div></div>
         ${(() => { const c = T.cancelInfo(l, st.ci); return c && c.freeUntil && c.freeUntil >= T.today() ? `<p class="note note-ok">${I("check")}<span>ביטול חינם עד ${T.fmtLong(c.freeUntil)}</span></p>` : c && !c.refundable ? `<p class="note note-info">${I("info")}<span>מדיניות ביטול: ${esc(c.name)}</span></p>` : ""; })()}
         ${q.lastMinute ? `<p class="note note-info">${I("bolt")}<span>כולל הנחת דקה 90 של ${l.lastminute_pct}% על לילות הסופ״ש הקרוב.</span></p>` : ""}
         ${q.seasonPct ? `<p class="note note-info">${I("info")}<span>בתאריכים האלה חל מחיר עונה (+${q.seasonPct}%).</span></p>` : ""}
@@ -1078,32 +1078,37 @@
     const hasWhat = (t.packages || []).length || (l.extras || []).length || benefits.length || (S.settings.coupons || []).some((c) => c.active !== false);
     let n = 0;
     const step = (title, body, cls) => `<fieldset class="bk-step${cls ? " " + cls : ""}"><legend><i aria-hidden="true">${++n}</i>${title}</legend>${body}</fieldset>`;
-    return `<form class="book" id="book" data-form="book" novalidate>
-      <div class="book-top">
-        <div class="book-price"><span class="price">${units.length > 1 ? `<span class="from">החל מ־</span>` : ""}<b>${T.money(units.length > 1 ? T.fromPrice(l) : main.price_weekday)}</b>ללילה</span><span class="we">סופ״ש ${T.money(units.length > 1 ? T.weekendFrom(l) : main.price_weekend)}${main.price_holiday && units.length === 1 ? ` · חג ${T.money(main.price_holiday)}` : ""}</span></div>
-        <p class="book-how">${I("check")}בלי תשלום עכשיו. המארחים חוזרים אליכם עם הצעה.</p>
+    const coupons = (S.settings.coupons || []).some((c) => c.active !== false);
+    const extrasN = (t.packages || []).length + (l.extras || []).length;
+    return `<form class="book sv-book" id="book" data-form="book" novalidate>
+      <div class="sv-book-top">
+        <h2 class="sv-book-h">הזמנה מהירה</h2>
+        <div class="book-price"><span class="price">${units.length > 1 ? `<span class="from">החל מ־</span>` : ""}<b>${T.money(units.length > 1 ? T.fromPrice(l) : main.price_weekday)}</b><small>/ לילה</small></span><span class="we">סופ״ש ${T.money(units.length > 1 ? T.weekendFrom(l) : main.price_weekend)}</span></div>
       </div>
-      ${step("מתי מגיעים?", `<div class="book-dates"><label class="field"><span>הגעה</span><input class="input" type="date" name="ci" min="${minDate()}" value="${esc(st.ci)}" required></label><label class="field"><span>עזיבה</span><input class="input" type="date" name="co" min="${esc(st.ci || minDate())}" value="${esc(st.co)}" required></label></div>
-        <label class="check"><input type="checkbox" name="flexible" ${st.flexible ? "checked" : ""}><span>התאריכים גמישים (כמה ימים לפני או אחרי)</span></label>`)}
-      ${step(units.length > 1 ? "מי מגיע ולאיזו יחידה?" : "מי מגיע?", `<div class="book-rooms">${st.rooms.map(roomRow).join("")}${units.length > 1 && st.rooms.length < units.length ? `<button class="btn btn-ghost btn-sm" type="button" data-act="room-add">${I("plus")}הזמנת יחידה נוספת</button>` : ""}</div>
-        ${main.guests_base && l.extra_guest_price ? `<p class="hint">המחיר כולל ${main.guests_base} אורחים. כל מבוגר נוסף ${T.money(l.extra_guest_price)} ללילה${t.extra_child_price ? `, ילד ${T.money(t.extra_child_price)}` : ""}.</p>` : ""}`)}
-      ${hasWhat ? step("מה מזמינים?", `${(t.packages || []).length ? `<div class="field"><span>אירוח</span><div class="extras"><label><span><input type="radio" name="pkg" value="" ${!st.pkg ? "checked" : ""}>לינה בלבד</span><em></em></label>${t.packages.map((p) => `<label><span><input type="radio" name="pkg" value="${esc(p.name)}" ${st.pkg === p.name ? "checked" : ""}>${esc(p.name)}</span><em>+${T.money(p.price)} ${esc(T.statusName(T.EXTRA_PER, p.per))}</em></label>`).join("")}</div></div>` : ""}
-        ${(l.extras || []).length ? `<div class="field"><span>תוספות ושירותים</span><div class="extras">${l.extras.map((x) => `<label><span><input type="checkbox" name="extras" value="${esc(x.name)}" ${st.extras.includes(x.name) ? "checked" : ""}>${esc(x.name)}</span><em>${Number(x.price) ? `${T.money(x.price)} ${esc(T.statusName(T.EXTRA_PER, x.per))}` : "בתיאום"}</em></label>`).join("")}</div></div>` : ""}
-        ${benefits.length ? `<label class="field"><span>מגיעה לכם הטבה?</span><select class="select" name="benefit"><option value="">ללא</option>${benefits.map((b) => `<option value="${b.key}" ${st.benefit === b.key ? "selected" : ""}>${esc(b.name)} · ${b.pct}% הנחה</option>`).join("")}</select></label>` : ""}
-        ${(S.settings.coupons || []).some((c) => c.active !== false) ? `<label class="field"><span>קוד קופון</span><span class="coupon-row"><input class="input" name="coupon" value="${esc(st.coupon)}" autocomplete="off" placeholder="אם יש לכם">${st.coupon ? (T.couponOf(st.coupon) ? `<span class="pill pill-ok">הופעל</span>` : `<span class="pill pill-warn">לא בתוקף</span>`) : ""}</span></label>` : ""}`) : ""}
-      ${quote ? `<div class="bk-sum">${quote}</div>` : `<p class="bk-wait">${I("calendar")}בוחרים תאריכים ורואים כאן את המחיר לשהייה</p>`}
-      ${step("פרטים לחזרה", `<label class="field"><span>שם מלא</span><input class="input" name="name" autocomplete="name" value="${esc(g.name || "")}" required></label>
-        <label class="field"><span>טלפון נייד</span><input class="input" name="phone" type="tel" inputmode="tel" autocomplete="tel" dir="ltr" style="text-align:right" placeholder="050-0000000" value="${esc(g.phone || "")}" required></label>
-        <label class="field"><span>אימייל (לא חובה)</span><input class="input" name="email" type="email" autocomplete="email" dir="ltr" style="text-align:right" value="${esc(g.email || "")}"></label>
-        <label class="field"><span>הערות למארחים</span><textarea class="textarea" name="message" rows="2" style="min-height:64px" placeholder="יום הולדת, מיטת תינוק, שעת הגעה…"></textarea></label>
-        <label class="check"><input type="checkbox" name="remember" ${S.guest ? "checked" : ""}><span>לזכור את הפרטים שלי בדפדפן הזה</span></label>
-        ${HP}<label class="check"><input type="checkbox" name="consent" required><span>אני מאשר/ת להעביר את הפרטים למארחי ${esc(l.name)} לצורך חזרה אליי, ומסכים/ה ל<a href="#terms" target="_blank" rel="noopener">תנאי השימוש והפרטיות</a></span></label>`, "bk-last")}
+      ${step("מתי מגיעים?", `<div class="book-dates"><label class="field"><span>צ׳ק אין</span><input class="input" type="date" name="ci" min="${minDate()}" value="${esc(st.ci)}" required></label><label class="field"><span>צ׳ק אאוט</span><input class="input" type="date" name="co" min="${esc(st.ci || minDate())}" value="${esc(st.co)}" required></label></div>
+        <div class="sv-date-foot"><label class="check sv-flex"><input type="checkbox" name="flexible" ${st.flexible ? "checked" : ""}><span>התאריכים גמישים</span></label>${st.ci && st.co ? `<span class="sv-nights">${plural.nights(T.nightsBetween(st.ci, st.co))}</span>` : ""}</div>`)}
+      ${step(units.length > 1 ? "יחידה ואורחים" : "אורחים", `<div class="book-rooms">${st.rooms.map(roomRow).join("")}${units.length > 1 && st.rooms.length < units.length ? `<button class="btn btn-ghost btn-sm" type="button" data-act="room-add">${I("plus")}עוד יחידה</button>` : ""}</div>
+`)}
+      ${hasWhat ? step("תוספות <small>(לא חובה)</small>", `<details class="sv-more-opts sv-extras" ${st.pkg || st.extras.length || st.benefit || st.coupon ? "open" : ""}><summary>${st.pkg || st.extras.length ? `נבחרו ${(st.pkg ? 1 : 0) + st.extras.length} תוספות` : `הוספת ארוחות ותוספות${extrasN ? ` (${extrasN})` : ""}`}</summary>${(t.packages || []).length ? `<div class="extras"><label><span><input type="radio" name="pkg" value="" ${!st.pkg ? "checked" : ""}>לינה בלבד</span><em></em></label>${t.packages.map((p) => `<label><span><input type="radio" name="pkg" value="${esc(p.name)}" ${st.pkg === p.name ? "checked" : ""}>${esc(p.name)}</span><em>+${T.money(p.price)}</em></label>`).join("")}</div>` : ""}
+        ${(l.extras || []).length ? `<div class="extras">${l.extras.map((x) => `<label><span><input type="checkbox" name="extras" value="${esc(x.name)}" ${st.extras.includes(x.name) ? "checked" : ""}>${esc(x.name)}</span><em>${Number(x.price) ? `+${T.money(x.price)}` : "בתיאום"}</em></label>`).join("")}</div>` : ""}
+        ${benefits.length || coupons ? `<details class="sv-more-opts" ${st.benefit || st.coupon ? "open" : ""}><summary>הטבה או קופון</summary>
+          ${benefits.length ? `<label class="field"><span>הטבה</span><select class="select" name="benefit"><option value="">ללא</option>${benefits.map((b) => `<option value="${b.key}" ${st.benefit === b.key ? "selected" : ""}>${esc(b.name)} · ${b.pct}%</option>`).join("")}</select></label>` : ""}
+          ${coupons ? `<label class="field"><span>קוד קופון</span><span class="coupon-row"><input class="input" name="coupon" value="${esc(st.coupon)}" autocomplete="off">${st.coupon ? (T.couponOf(st.coupon) ? `<span class="pill pill-ok">הופעל</span>` : `<span class="pill pill-warn">לא בתוקף</span>`) : ""}</span></label>` : ""}</details>` : ""}</details>`, extrasN ? "" : "bk-mini") : ""}
+      ${quote ? `<div class="bk-sum">${quote}</div>` : `<p class="bk-wait">${I("calendar")}בוחרים תאריכים ורואים כאן מחיר סופי</p>`}
+      ${step("פרטי קשר", `<label class="field"><span class="sr">שם מלא</span><input class="input" name="name" autocomplete="name" placeholder="שם מלא" value="${esc(g.name || "")}" required></label>
+        <label class="field"><span class="sr">טלפון נייד</span><input class="input" name="phone" type="tel" inputmode="tel" autocomplete="tel" dir="ltr" style="text-align:right" placeholder="טלפון נייד" value="${esc(g.phone || "")}" required></label>
+        <details class="sv-more-opts"><summary>אימייל והערות (לא חובה)</summary>
+          <label class="field"><span>אימייל</span><input class="input" name="email" type="email" autocomplete="email" dir="ltr" style="text-align:right" value="${esc(g.email || "")}"></label>
+          <label class="field"><span>הערות למארחים</span><textarea class="textarea" name="message" rows="2" style="min-height:60px" placeholder="יום הולדת, שעת הגעה…"></textarea></label>
+          <label class="check"><input type="checkbox" name="remember" ${S.guest ? "checked" : ""}><span>לזכור את הפרטים שלי</span></label></details>
+        ${HP}<label class="check sv-consent"><input type="checkbox" name="consent" required><span>מאשר/ת להעביר את הפרטים למארחים, לפי <a href="#terms" target="_blank" rel="noopener">התנאים והפרטיות</a></span></label>`, "bk-last")}
       <p class="err" id="book-err" role="alert"></p>
-      <button class="btn btn-primary btn-lg btn-block" type="submit">לקבלת הצעת מחיר אישית</button>
-      <div class="bk-or"><span>או</span></div>
-      <a class="btn btn-line btn-block" href="${esc(T.waLink(contactWA(l), waText(l, { check_in: st.ci, check_out: st.co, guests: st.rooms.reduce((s2, r) => s2 + r.guests, 0), children: st.rooms.reduce((s2, r) => s2 + r.children, 0), unit_name: units.length > 1 ? st.rooms.map((r) => T.unitOf(l, r.unitId).name).join(", ") : "" })))}" target="_blank" rel="noopener" data-track="w">${I("chat")}שאלה למארחים בוואטסאפ</a>
-      ${phone ? `<div class="contact-line"><span>${I("phone")} ${host ? `לשיחה עם ${esc(host)}` : "טלפון"}</span>${st.phone ? `<b><a href="tel:${esc(phone)}" data-track="c">${esc(phone)}</a></b><button class="mini-btn" type="button" data-act="copy" data-text="${esc(phone)}" aria-label="העתקת מספר הטלפון">${I("copy")}</button>` : `<button class="btn btn-ghost btn-sm" type="button" data-act="reveal">הצגת מספר</button>`}</div>` : ""}
-      <p class="hint">התשלום והאישור הסופי נעשים ישירות מול המארחים. המחיר משוער ועשוי להשתנות.</p>
+      <div class="sv-cta"><button class="btn btn-primary btn-lg btn-block" type="submit">${quote ? `לקבלת הצעת מחיר · ${T.money(q.total)}` : "לקבלת הצעת מחיר"}</button>
+      <p class="sv-trust">${I("check")}בלי תשלום עכשיו · המארחים חוזרים אליכם</p></div>
+      <div class="sv-contact"><span>שאלה מהירה?</span>
+        <a href="${esc(T.waLink(contactWA(l), waText(l, { check_in: st.ci, check_out: st.co, guests: st.rooms.reduce((s2, r) => s2 + r.guests, 0), children: st.rooms.reduce((s2, r) => s2 + r.children, 0), unit_name: units.length > 1 ? st.rooms.map((r) => T.unitOf(l, r.unitId).name).join(", ") : "" })))}" target="_blank" rel="noopener" data-track="w">${I("chat")}וואטסאפ</a>
+        ${phone ? (st.phone ? `<a href="tel:${esc(phone)}" data-track="c">${I("phone")}${esc(phone)}</a>` : `<button type="button" data-act="reveal">${I("phone")}טלפון</button>`) : ""}
+      </div>
     </form>`;
   }
   function waText(l, s) {
@@ -1332,72 +1337,77 @@
       t.checkin && ["fact-checkin", t.checkin, "כניסה"],
       t.checkout && ["fact-checkout", t.checkout, "עזיבה"]
     ].filter(Boolean);
-    const navItems = [["over", "סקירה"], units.length > 1 && ["units", "יחידות"], ["amen", "מה יש במתחם"], ["prices", "מחירון"], ["avail", "זמינות"], ["reviews", `חוות דעת${rt ? ` (${rt.n})` : ""}`], ["info", "מדיניות"], ["map", "מיקום"]].filter(Boolean);
-    const H = (h, sub) => `<header class="sx-h"><h2>${h}</h2>${sub ? `<p>${sub}</p>` : ""}</header>`;
-    return `<div class="view stay-x">
-      ${idx >= 0 ? `<div class="wrap page"><div class="stay-nav"><a class="link-more" href="#search">${I("back")}חזרה לתוצאות</a><span>${prevId ? `<a class="link-more" href="#stay-${esc(prevId)}">${I("chev-r")}הקודם</a>` : ""}<span class="muted">${idx + 1} מתוך ${S.lastResults.length}</span>${nextId ? `<a class="link-more" href="#stay-${esc(nextId)}">לצימר הבא${I("chev-l")}</a>` : ""}</span></div></div>` : ""}
-      <div class="sx-gal-wrap"><div class="gallery sx-gal n${Math.min(5, photos.length)}">${photos.slice(0, 5).map((p, i) => `<button type="button" data-act="lb" data-i="${i}" aria-label="פתיחת תמונה ${i + 1} מתוך ${allPhotos.length}"><img src="${esc(i && photos.length >= 5 ? p.thumb : p.src)}" alt="${esc(imgAlt(p, l, i))}" ${i ? 'loading="lazy"' : 'fetchpriority="high"'}></button>`).join("")}
-        ${allPhotos.length > 1 ? `<button type="button" class="sx-all" data-act="lb" data-i="0">${I("image")}כל ${allPhotos.length} התמונות</button>` : ""}</div>
-        ${photos[0] && photos[0].real ? "" : `<p class="illus-note">${I("info")}איור להמחשה. המארחים יעלו כאן תמונות אמיתיות.</p>`}</div>
+    const H = (h, sub) => `<header class="sv-h"><h2>${h}</h2>${sub ? `<p>${sub}</p>` : ""}</header>`;
+    /* תכונות בולטות לשורת התגיות שמתחת לכותרת: עד 4, מהחשובות */
+    const keyAm = T.AMENITY_PRIORITY.filter((a) => hasAmen(l, a)).slice(0, 4).map(T.amenityOf);
+    const AMEN_SHOW = 4;
+    const gal = photos.slice(0, 3);
+    return `<div class="view stay-v3">
       <div class="wrap page">
-      <div class="stay-head sx-title">
-        <div class="sx-t-main">
-          <nav class="crumbs" aria-label="פירורי לחם"><a href="#">ראשי</a><span>›</span><a href="#area-${reg.area}">${esc(T.typeOf(l.type).plural)} ב${esc(T.AREAS[reg.area])}</a><span>›</span><a href="#region-${reg.key}">${esc(reg.name)}</a><span>›</span><a href="#town-${encodeURIComponent(l.settlement)}">${esc(l.settlement)}</a></nav>
-          <span class="eyebrow">${esc(typ.name)} · ${esc(reg.name)}</span>
-          <h1>${esc(l.name)}</h1>
-          ${l.tagline ? `<p class="sx-tag">${esc(l.tagline)}</p>` : ""}
-          <ul class="sub sx-meta">
-            <li>${I("pin")}${esc(l.settlement)}</li>
-            <li>${I("users")}עד ${T.capacity(l)} אורחים${units.length > 1 ? ` · ${units.length} ${esc(typ.plural)}` : ""}</li>
-            ${rt ? `<li class="sx-score">${scoreHTML(l.id, true)}</li>` : ""}
-            ${d.host_name ? `<li>${I("user")}המארחים: ${esc(d.host_name)}</li>` : ""}
-            ${T.isSponsored(l) ? `<li class="muted">${I("megaphone")}מיקום ממומן</li>` : ""}
-          </ul>
-          ${badges.length || l.featured ? `<div class="badges sx-badges">${badges.slice(0, 4).map((b) => `<span class="badge b-${b.k}">${I(b.icon)}${esc(b.t)}</span>`).join("")}${l.featured ? `<span class="badge">${I("star")}נבחרי העונה</span>` : ""}</div>` : ""}
-        </div>
-        <div class="stay-actions sx-actions">
-          <button class="btn btn-line btn-sm" type="button" data-act="save" data-id="${esc(l.id)}" aria-pressed="${saved}">${I("heart")}${saved ? "במועדפים" : "אהבתי"}</button>
-          <button class="btn btn-line btn-sm" type="button" data-act="share">${I("share")}שיתוף</button>
-          <button class="btn btn-line btn-sm" type="button" data-act="to-message">${I("chat")}שאלה למארחים</button>
-        </div>
-      </div>
-      <div class="stay-layout sx-layout">
-        <div class="sx-main">
-          <nav class="stay-tabs sx-toc" aria-label="ניווט בדף">${navItems.map(([k, label]) => `<button type="button" data-act="st-pane" data-v="${k}" aria-controls="pane-${k}">${label}</button>`).join("")}<a href="#area" data-act="jump" data-to="area">מה עושים באזור</a></nav>
-          <div class="st-panes">
-          <section class="st-pane sx-sec" id="pane-over" aria-label="סקירה">
-            <ul class="facts-row sx-facts" style="--n:${factList.length}">${factList.map(([pic, v, lab]) => `<li class="fact">${T.pic(pic, "pic-l")}<div><b>${esc(String(v))}</b><span>${esc(lab)}</span></div></li>`).join("")}</ul>
-            ${lm || l.deal_label || benefits.length ? `<div class="sx-deals">
-              ${lm ? `<div class="deal-box lm">${I("bolt")}<div><b>דקה 90 · ‎-${l.lastminute_pct}%</b><span>הנחה על לילות ${T.lastMinuteNights().map(T.fmtLong).join(" ו")}, אם עדיין פנויים.</span></div></div>` : ""}
-              ${l.deal_label ? `<div class="deal-box">${I("tag")}<div><b>${esc(l.deal_label)}</b><span>${esc(l.deal_text)}</span></div></div>` : ""}
-              ${benefits.length ? `<div class="deal-box benefit">${T.pic("ben-reservists", "pic-l")}<div><b>הטבות</b><span>${benefits.map((b) => `${b.pct}% הנחה ל${b.name}`).join(" · ")}. בוחרים בטופס ההזמנה.</span></div></div>` : ""}
-            </div>` : ""}
-            <div class="sx-block">${H("על המקום")}
-              <div class="prose clamp" id="about-text">${desc || `<p>${esc(l.tagline || "")}</p>`}</div>${(l.description || "").length > 380 ? `<button type="button" class="link-btn" data-act="more-desc" aria-expanded="false" aria-controls="about-text">קראו עוד</button>` : ""}
-              ${secCards.length ? `<div class="about-cards">${secCards.map(([k, h, ic]) => `<div>${I(ic)}<b>${h}</b><p>${esc(sec[k])}</p></div>`).join("")}</div>` : ""}
-            </div>
-            ${fit.length ? `<div class="sx-block fit-box">${H("למי זה מתאים")}<div class="fit-grid">${fit.map((x) => `<div class="fit fit-${x.key}">${T.pic(x.pic, "pic-l")}<div><b>${esc(x.name)}</b>${x.detail ? `<span>${esc(x.detail)}</span>` : ""}</div></div>`).join("")}</div></div>` : ""}
-            ${good.length ? `<div class="sx-block">${H("טוב לדעת")}<ul class="good-list">${good.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>` : ""}
-            ${l.video_url ? `<div class="sx-block">${H("סרטון")}<div id="video">${videoHTML(l)}</div></div>` : ""}
-          </section>
-          ${units.length > 1 ? `<section class="st-pane sx-sec" id="pane-units" aria-label="יחידות">${unitsHTML(l)}</section>` : ""}
-          <section class="st-pane sx-sec" id="pane-amen" aria-label="מה יש במתחם">${H("מה יש במתחם")}
-            ${groups.length ? `<div class="amen-bento sx-amen">${groups.map(({ g, items }) => `<div class="box"><h3 class="sub-h">${esc(g.name)}</h3><ul class="amen-grid">${items.map((m) => `<li class="amen">${T.pic(m.pic, "pic-l")}<span>${esc(m.name)}</span></li>`).join("")}</ul></div>`).join("")}</div>` : '<p class="muted">המארחים עוד לא פירטו.</p>'}
-            ${(d.included || []).length ? `<div class="sx-sub"><h3>מה כלול באירוח</h3><p class="incl">${d.included.map((x) => `<span>${I("check")}${esc(x)}</span>`).join("")}</p></div>` : ""}
-            ${(t.packages || []).length || (l.extras || []).length ? `<div class="sx-sub"><h3>חבילות ותוספות בתשלום</h3><div class="extra-list">${(t.packages || []).map((p) => `<div><span>${I("coffee")}${esc(p.name)}</span><b>${T.money(p.price)} <small>${esc(T.statusName(T.EXTRA_PER, p.per))}</small></b></div>`).join("")}${(l.extras || []).map((x) => `<div><span>${I("gift")}${esc(x.name)}</span><b>${Number(x.price) ? `${T.money(x.price)} <small>${esc(T.statusName(T.EXTRA_PER, x.per))}</small>` : "<small>בתיאום מראש</small>"}</b></div>`).join("")}</div></div>` : ""}
-          </section>
-          <section class="st-pane sx-sec" id="pane-prices" aria-label="מחירון">${priceTableHTML(l)}</section>
-          <section class="st-pane sx-sec" id="pane-avail" aria-label="זמינות"><div class="stay-section" id="avail">${H("יומן זמינות", "בוחרים תאריכים כאן או בטופס ההזמנה")}<div id="cal">${calendarHTML(l)}</div></div></section>
-          <section class="st-pane sx-sec" id="pane-reviews" aria-label="חוות דעת"><div class="stay-section" id="reviews">${H("חוות דעת")}<div id="rev-host">${reviewsHTML(l)}</div></div></section>
-          <section class="st-pane sx-sec" id="pane-info" aria-label="מדיניות">${policiesHTML(l)}
-            ${noiseHTML(l)}
-            <div class="stay-section" id="faq">${H("שאלות נפוצות")}<div class="faq">${faq.map((x) => `<details><summary>${esc(x.q)}</summary><p>${esc(x.a)}</p></details>`).join("")}</div></div></section>
-          <section class="st-pane sx-sec" id="pane-map" aria-label="מיקום"><div class="stay-section" id="map-sec">${H("איפה זה במפה?", `${esc(l.settlement)}, ${esc(reg.name)}. הכתובת המדויקת נמסרת אחרי אישור ההזמנה.`)}
-            <div class="mini-map" id="mini-map"></div>
-            <div class="loc-links"><a class="btn btn-line btn-sm" href="${esc(T.wazeLink(l.settlement, l.lat, l.lng))}" target="_blank" rel="noopener">${I("nav")}ניווט ב־Waze</a><a class="btn btn-line btn-sm" href="${esc(T.mapsLink(l.settlement + ", ישראל", l.lat, l.lng))}" target="_blank" rel="noopener">${I("pin")}Google Maps</a><button class="btn btn-line btn-sm" type="button" data-act="big-map">${I("map")}מפה גדולה</button></div></div></section>
+      ${idx >= 0 ? `<div class="stay-nav sv-nav"><a class="link-more" href="#search">${I("back")}חזרה לתוצאות</a><span>${prevId ? `<a class="link-more" href="#stay-${esc(prevId)}">${I("chev-r")}הקודם</a>` : ""}<span class="muted">${idx + 1} מתוך ${S.lastResults.length}</span>${nextId ? `<a class="link-more" href="#stay-${esc(nextId)}">הבא${I("chev-l")}</a>` : ""}</span></div>` : ""}
+      <header class="stay-head sv-head">
+        <nav class="crumbs" aria-label="פירורי לחם"><a href="#">ראשי</a><span>›</span><a href="#area-${reg.area}">${esc(typ.plural)} ב${esc(T.AREAS[reg.area])}</a><span>›</span><a href="#region-${reg.key}">${esc(reg.name)}</a><span>›</span><a href="#town-${encodeURIComponent(l.settlement)}">${esc(l.settlement)}</a></nav>
+        <div class="sv-title-row">
+          <div class="sv-title">
+            <h1>${esc(l.name)}</h1>
+            <p class="sv-sub">${l.tagline ? `${esc(l.tagline)} <span class="sv-sep">|</span> ` : ""}${esc(typ.name)} ב${esc(l.settlement)}, ${esc(reg.name)}</p>
+            <div class="sv-meta">${rt ? `<a class="sv-rate" href="#reviews" data-act="jump" data-to="reviews">${I("star")}<b>${rt.avg.toFixed(1)}</b><span>(${rt.n} חוות דעת)</span></a>` : `<span class="sv-new">חדש באתר</span>`}
+              ${badges.slice(0, 2).map((b) => `<span class="badge b-${b.k}">${I(b.icon)}${esc(b.t)}</span>`).join("")}${T.isSponsored(l) ? `<span class="muted sv-spons">מיקום ממומן</span>` : ""}</div>
+          </div>
+          <div class="stay-actions sv-actions">
+            <button class="sv-ic" type="button" data-act="save" data-id="${esc(l.id)}" aria-pressed="${saved}" aria-label="${saved ? "הסרה מהמועדפים" : "שמירה למועדפים"}">${I("heart")}<span>${saved ? "נשמר" : "שמירה"}</span></button>
+            <button class="sv-ic" type="button" data-act="share" aria-label="שיתוף">${I("share")}<span>שיתוף</span></button>
           </div>
         </div>
-        <aside aria-label="בקשת הזמנה" id="book-host">${bookHTML(l)}</aside>
+        ${keyAm.length ? `<ul class="sv-chips">${keyAm.map((a) => `<li>${T.pic(a.pic)}${esc(a.name)}</li>`).join("")}${fit.slice(0, 1).map((x) => `<li>${T.pic(x.pic)}${esc(x.name)}</li>`).join("")}</ul>` : ""}
+      </header>
+      <div class="sv-gal n${gal.length}">${gal.map((p, i) => `<button type="button" class="sv-ph" data-act="lb" data-i="${i}" aria-label="פתיחת תמונה ${i + 1} מתוך ${allPhotos.length}"><img src="${esc(i ? p.thumb || p.src : p.src)}" alt="${esc(imgAlt(p, l, i))}" ${i ? 'loading="lazy"' : 'fetchpriority="high"'}></button>`).join("")}
+        ${allPhotos.length > 1 ? `<button type="button" class="sv-all" data-act="lb" data-i="0">${I("image")}כל ${allPhotos.length} התמונות</button>` : ""}</div>
+      ${photos[0] && photos[0].real ? "" : `<p class="illus-note">${I("info")}איור להמחשה. המארחים יעלו כאן תמונות אמיתיות.</p>`}
+      <div class="stay-layout sv-layout">
+        <div class="sv-main st-panes">
+          <section class="st-pane sv-card sv-facts-card" id="pane-over" aria-label="בקצרה">
+            <ul class="sv-facts">${factList.map(([pic, v, lab]) => `<li class="fact">${T.pic(pic)}<b>${esc(String(v))}</b><span>${esc(lab)}</span></li>`).join("")}</ul>
+          </section>
+          ${lm || l.deal_label || benefits.length ? `<div class="sv-deals">
+            ${lm ? `<p class="sv-deal lm">${I("bolt")}<b>דקה 90 · ‎-${l.lastminute_pct}%</b><span>על לילות ${T.lastMinuteNights().map(T.fmtLong).join(" ו")}, אם עדיין פנויים</span></p>` : ""}
+            ${l.deal_label ? `<p class="sv-deal">${I("tag")}<b>${esc(l.deal_label)}</b><span>${esc(l.deal_text)}</span></p>` : ""}
+            ${benefits.length ? `<p class="sv-deal benefit">${I("badge")}<b>הטבות</b><span>${benefits.map((b) => `${b.pct}% ל${b.name}`).join(" · ")}</span></p>` : ""}
+          </div>` : ""}
+          <section class="sv-sec" id="about" aria-labelledby="h-about"><header class="sv-h"><h2 id="h-about">על המקום</h2></header>
+            <div class="prose clamp sv-about" id="about-text">${desc || `<p>${esc(l.tagline || "")}</p>`}</div>${(l.description || "").length > 300 ? `<button type="button" class="link-btn sv-more" data-act="more-desc" aria-expanded="false" aria-controls="about-text">קראו עוד</button>` : ""}
+            ${good.length ? `<ul class="good-list sv-good">${good.slice(0, 4).map((x) => `<li>${I("check")}${esc(x)}</li>`).join("")}</ul>` : ""}
+            ${l.video_url ? `<div id="video" class="sv-video">${videoHTML(l)}</div>` : ""}
+          </section>
+          ${units.length > 1 ? `<section class="st-pane sv-sec" id="pane-units" aria-label="היחידות במתחם">${H("היחידות במתחם", `${units.length} ${esc(typ.plural)}. בוחרים יחידה וממשיכים בטופס ההזמנה`)}
+            <div class="sv-units">${units.map((u) => {
+              const picked = S.stay.rooms.some((r) => r.unitId === u.id);
+              const am = (u.amenities || []).slice(0, 3).map((k) => T.amenityOf(k).name);
+              return `<article class="sv-unit ${picked ? "on" : ""}">
+                <div class="sv-unit-body"><h3>${esc(u.name)}</h3>
+                  <p class="sv-unit-spec"><span>${I("users")}עד ${u.guests_max} אורחים</span>${u.bedrooms ? `<span>${plural.bedrooms(u.bedrooms)}</span>` : ""}${am.map((x) => `<span>${esc(x)}</span>`).join("")}</p>
+                  <div class="sv-unit-foot"><span class="sv-price"><b>${T.money(u.price_weekday)}</b><small>ללילה · סופ״ש ${T.money(u.price_weekend)}</small></span>
+                  <button class="btn ${picked ? "btn-line" : "btn-primary"} btn-sm" type="button" data-act="unit" data-id="${esc(u.id)}" aria-pressed="${picked}">${picked ? `${I("check")}נבחרה` : "בחירת יחידה"}</button></div></div>
+                ${u.photos.length ? `<button type="button" class="sv-unit-pic" data-act="lb-unit" data-id="${esc(u.id)}" aria-label="תמונות של ${esc(u.name)}"><img src="${esc(T.img(u.photos[0], 600))}" alt="${esc(u.name)}" loading="lazy">${u.photos.length > 1 ? `<span>${I("image")}${u.photos.length}</span>` : ""}</button>` : ""}
+              </article>`;
+            }).join("")}</div></section>` : ""}
+          <section class="st-pane sv-sec" id="pane-amen" aria-label="מה יש במקום">${H("מה יש במקום?")}
+            ${groups.length ? `<div class="sv-amen">${groups.map(({ g, items }) => `<div class="sv-card sv-agroup"><h3>${esc(g.name)}</h3><ul>${items.map((m, i) => `<li ${i >= AMEN_SHOW ? 'class="more"' : ""}>${T.pic(m.pic)}<span>${esc(m.name)}</span></li>`).join("")}</ul></div>`).join("")}</div>
+              ${groups.some(({ items }) => items.length > AMEN_SHOW) ? `<button type="button" class="btn btn-line btn-sm sv-amen-all" data-act="amen-all" aria-expanded="false">הצגת כל ${groups.reduce((n2, x) => n2 + x.items.length, 0)} המאפיינים</button>` : ""}` : '<p class="muted">המארחים עוד לא פירטו.</p>'}
+            ${(d.included || []).length ? `<div class="sv-sub"><h3>כלול באירוח</h3><p class="incl">${d.included.map((x) => `<span>${I("check")}${esc(x)}</span>`).join("")}</p></div>` : ""}
+            ${(t.packages || []).length || (l.extras || []).length ? `<div class="sv-sub"><h3>תוספות בתשלום</h3><div class="extra-list">${(t.packages || []).map((p) => `<div><span>${esc(p.name)}</span><b>${T.money(p.price)} <small>${esc(T.statusName(T.EXTRA_PER, p.per))}</small></b></div>`).join("")}${(l.extras || []).map((x) => `<div><span>${esc(x.name)}</span><b>${Number(x.price) ? `${T.money(x.price)} <small>${esc(T.statusName(T.EXTRA_PER, x.per))}</small>` : "<small>בתיאום מראש</small>"}</b></div>`).join("")}</div></div>` : ""}
+            ${fit.length ? `<div class="sv-sub"><h3>למי זה מתאים</h3><ul class="sv-fit">${fit.map((x) => `<li>${T.pic(x.pic)}<b>${esc(x.name)}</b>${x.detail ? `<span>${esc(x.detail)}</span>` : ""}</li>`).join("")}</ul></div>` : ""}
+          </section>
+          <section class="st-pane sv-sec" id="pane-avail" aria-label="זמינות"><div class="stay-section" id="avail">${H("זמינות", "לוחצים על תאריך הגעה ואז על תאריך עזיבה. הטופס מתעדכן לבד")}<div id="cal">${calendarHTML(l)}</div></div></section>
+          <section class="st-pane sv-sec" id="pane-prices" aria-label="מחירון">${priceTableHTML(l)}</section>
+          <section class="st-pane sv-sec" id="pane-info" aria-label="תנאים">${policiesHTML(l)}${noiseHTML(l)}</section>
+          <section class="st-pane sv-sec" id="pane-reviews" aria-label="חוות דעת"><div class="stay-section" id="reviews">${H("חוות דעת")}<div id="rev-host">${reviewsHTML(l)}</div></div></section>
+          <section class="st-pane sv-sec" id="pane-map" aria-label="מיקום"><div class="stay-section" id="map-sec">${H("מיקום", `${esc(l.settlement)}, ${esc(reg.name)}. הכתובת המדויקת נשלחת אחרי אישור ההזמנה`)}
+            <div class="mini-map" id="mini-map"></div>
+            <div class="loc-links"><a class="btn btn-line btn-sm" href="${esc(T.wazeLink(l.settlement, l.lat, l.lng))}" target="_blank" rel="noopener">${I("nav")}Waze</a><a class="btn btn-line btn-sm" href="${esc(T.mapsLink(l.settlement + ", ישראל", l.lat, l.lng))}" target="_blank" rel="noopener">${I("pin")}Google Maps</a><button class="btn btn-line btn-sm" type="button" data-act="big-map">${I("map")}מפה גדולה</button></div></div></section>
+          ${faq.length ? `<section class="sv-sec" id="faq" aria-label="שאלות נפוצות">${H("שאלות נפוצות")}<div class="faq">${faq.map((x) => `<details><summary>${esc(x.q)}</summary><p>${esc(x.a)}</p></details>`).join("")}</div></section>` : ""}
+        </div>
+        <aside aria-label="בקשת הזמנה" id="book-host" class="sv-aside">${bookHTML(l)}</aside>
       </div>
       <div id="area-host">${areaHTML(l)}</div>
       <button class="area-fab" type="button" data-act="area-go" aria-label="מה עושים באזור">${I("map")}<span>מה עושים באזור</span></button>
@@ -2298,9 +2308,10 @@
       if (T.isLive && embed) { st.video = true; $("#video").innerHTML = videoHTML(l); }
       else window.open(l.video_url, "_blank", "noopener");
     } else if (act === "to-book") { const b = $("#book"); b.scrollIntoView({ behavior: "smooth", block: "start" }); const i = $("#book [name=ci]"); if (i) setTimeout(() => i.focus({ preventScroll: true }), 400); }
-    else if (act === "to-message") { const b = $("#book [name=message]"); if (b) { b.scrollIntoView({ behavior: "smooth", block: "center" }); setTimeout(() => b.focus({ preventScroll: true }), 400); } }
+    else if (act === "to-message") { const b = $("#book [name=message]"); if (b) { const dt = b.closest("details"); if (dt) dt.open = true; b.scrollIntoView({ behavior: "smooth", block: "center" }); setTimeout(() => b.focus({ preventScroll: true }), 400); } }
     else if (act === "jump") { e.preventDefault(); const t = document.getElementById(el.dataset.to); if (!t) return; const pane = t.closest(".st-pane"); if (pane) showPane(pane.id.slice(5)); t.scrollIntoView({ behavior: "smooth", block: "start" }); }
     else if (act === "st-pane") { showPane(el.dataset.v); const sec = document.getElementById("pane-" + el.dataset.v); if (sec) sec.scrollIntoView({ behavior: stillMotion() ? "auto" : "smooth", block: "start" }); }
+    else if (act === "amen-all") { const sec = $("#pane-amen"); if (!el.dataset.lbl) el.dataset.lbl = el.textContent; const open = sec.classList.toggle("amen-open"); el.setAttribute("aria-expanded", open); el.textContent = open ? "פחות מאפיינים" : el.dataset.lbl; }
     else if (act === "more-desc") { const x = $("#about-text"); const open = x.classList.toggle("open"); x.style.maxHeight = open ? x.scrollHeight + "px" : ""; el.setAttribute("aria-expanded", open); el.textContent = open ? "פחות" : "קראו עוד"; }
     else if (act === "book-again") { st.sent = null; refreshBooking(); }
     else if (act === "rev-sort") { st.revSort = el.dataset.v; $("#rev-host").innerHTML = reviewsHTML(stayL()); }
