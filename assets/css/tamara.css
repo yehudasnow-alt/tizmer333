@@ -3457,3 +3457,18 @@ html.sheet-open { overflow: hidden; }
   .sh2 .sh-name { font-size: 1.15rem; }
   .sh2 .sh-price { font-size: 1.3rem; }
 }
+/* showcase v3: square photo, details inside the photo */
+.sh2 .sh-img { aspect-ratio: 1 / 1; }
+.sh2 .sh-img::after { inset: 38% 0 0; background: linear-gradient(to top, rgba(10, 14, 6, .82) 0%, rgba(10, 14, 6, .45) 55%, rgba(10, 14, 6, 0) 100%); }
+.sh2 .sh-over { inset: auto 16px 16px; flex-direction: column; align-items: stretch; justify-content: flex-end; gap: 12px; }
+.sh2 .sh-row2 { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; }
+.sh2 .sh-price { font-size: 1.7rem; }
+.sh2 .sh-over .sh-tags { padding: 0; gap: 6px; }
+.sh2 .sh-over .sh-tags span { background: rgba(255, 255, 255, .16); color: #fff; border: 0; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); font-size: .8rem; }
+.sh2 .sh-over .sh-tags .pic, .sh2 .sh-over .sh-tags .pic * { color: #fff; background-color: #fff; }
+.sh2 .sh-top { gap: 2px; }
+.row-gap-fix { }
+.sh-row.sh-grid { gap: 30px 24px; }
+@media (max-width: 760px) { .sh2 .sh-img { aspect-ratio: 4 / 5; } .sh2 .sh-price { font-size: 1.4rem; } }
+.sh2 .sh-over .sh-tags { --icon-solid: #fff; } .sh2 .sh-over .sh-tags span { background: rgba(255, 255, 255, .18) !important; color: #fff !important; }
+body.site .sh2 .sh-over .sh-tags .pic-solid, body .sh2 .sh-over .sh-tags .pic-solid { background-color: #fff !important; opacity: 1 !important; filter: none !important; }

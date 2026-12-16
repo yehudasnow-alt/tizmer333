@@ -481,10 +481,9 @@
       <div class="sh-img"><img src="${esc(T.thumbOf(l))}" alt="" loading="lazy" draggable="false">
         <button class="sh-save save-btn${saved ? " on" : ""}" type="button" data-act="save" data-id="${esc(l.id)}" aria-pressed="${saved}" aria-label="${saved ? "הסרה מהמועדפים" : "הוספה למועדפים"}: ${esc(l.name)}">${I("heart")}</button>
         ${fn ? `<span class="sh-free${fn.now ? " now" : ""}">${I("calendar")}${fn.text}</span>` : ""}
-        <span class="sh-over">${from ? `<span class="sh-price"><small>החל מ־</small>${T.money(from)}<small> ללילה</small></span>` : `<span class="sh-price"><small>מחיר בהצעה אישית</small></span>`}${r ? `<span class="sh-rate">${I("star")}${r.avg.toFixed(1)}</span>` : T.isNewListing(l) ? `<span class="sh-rate">חדש באתר</span>` : ""}</span>
+        <span class="sh-over">${tags.length ? `<span class="sh-tags">${tags.map((a) => `<span>${T.pic(a.pic)}${esc(a.name)}</span>`).join("")}</span>` : ""}
+          <span class="sh-row2">${from ? `<span class="sh-price"><small>החל מ־</small>${T.money(from)}<small> ללילה</small></span>` : `<span class="sh-price"><small>מחיר בהצעה אישית</small></span>`}${r ? `<span class="sh-rate">${I("star")}${r.avg.toFixed(1)}</span>` : T.isNewListing(l) ? `<span class="sh-rate">חדש באתר</span>` : ""}</span></span>
       </div>
-      ${l.tagline ? `<p class="sh-tagline">${esc(l.tagline)}</p>` : ""}
-      ${tags.length ? `<span class="sh-tags">${tags.map((a) => `<span>${T.pic(a.pic)}${esc(a.name)}</span>`).join("")}</span>` : ""}
     </article>`;
   }
   function homeShow() {
