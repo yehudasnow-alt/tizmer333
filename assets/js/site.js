@@ -195,6 +195,7 @@
   }
   function card(l, opts) {
     opts = opts || {};
+    if (opts.wide) return wideCard(l, opts);
     const reg = T.regionOf(l.region), typ = T.typeOf(l.type);
     const saved = S.saved.has(l.id);
     const lm = T.lastMinuteActive(l);
@@ -233,6 +234,38 @@
         ${opts.near ? opts.near : opts.noFree ? "" : dated ? (units.length > 1 && freeN ? `<p class="avail-line">${I("check")}${freeN === units.length ? "כל היחידות פנויות" : plural.units(freeN) + " פנויות"} בתאריכים שלכם${freeN < units.length ? ` · עד ${freeCap} אורחים` : ""}</p>` : "") : freeNightsHTML(l)}
         ${opts.wide ? `</div>` : ""}
         <div class="card-foot">${priceHTML(l)}${opts.wide ? `<span class="go-cta" aria-hidden="true">לפרטים והצעת מחיר${I("chev-l")}</span>` : `<span class="go-btn" aria-hidden="true">${I("fwd")}</span>`}</div>
+      </div>
+    </article>`;
+  }
+  /* כרטיס תוצאות חיפוש: נקי, רק מה שצריך כדי להחליט להיכנס */
+  function wideCard(l, opts) {
+    const reg = T.regionOf(l.region), typ = T.typeOf(l.type), units = T.unitsOf(l), saved = S.saved.has(l.id);
+    const lm = T.lastMinuteActive(l);
+    const photos = T.photosOf(l), n = photos.length, i = (((S.cardIdx[l.id] || 0) % n) + n) % n;
+    const r = ratingOf(l.id), sc = r ? T.score10(r.avg) : 0;
+    const amen = T.AMENITY_PRIORITY.filter((a) => hasAmen(l, a)).slice(0, 3).map(T.amenityOf);
+    const d = T.detailsOf(l), ribbon = d.ribbon || (T.termsOf(l).couples_only ? "זוגות בלבד" : "");
+    const ben = T.benefitsOf(l)[0];
+    const hl = lm ? `<span class="cw-hl hot">${I("bolt")}דקה 90: ‎-${l.lastminute_pct}% לסופ״ש הקרוב</span>` : l.deal_label ? `<span class="cw-hl">${I("tag")}${esc(l.deal_label)}</span>` : ben ? `<span class="cw-hl">${I("tag")}${ben.pct}% הנחה ל${esc(ben.name)}</span>` : "";
+    const f = S.filters, dated = f.ci && f.co && T.nightsBetween(f.ci, f.co) > 0;
+    let av = "";
+    if (opts.near) av = opts.near;
+    else if (dated) { const fr = T.freeUnits(l, f.ci, f.co).length; av = fr ? `<p class="cw-av ok">${I("check")}${units.length > 1 ? (fr === units.length ? "כל היחידות פנויות" : plural.units(fr) + " פנויות") : "פנוי"} בתאריכים שלכם</p>` : ""; }
+    else { const nx = (T.nextFreeNights(l, 14, 1) || [])[0]; av = !nx ? `<p class="cw-av">${I("calendar")}מלא בשבועיים הקרובים</p>` : nx.ci === minDate() ? `<p class="cw-av ok">${I("check")}פנוי הלילה</p>` : `<p class="cw-av">${I("calendar")}פנוי מ${fmtDay(nx.ci)}</p>`; }
+    const meta = [esc(typ.name) + (units.length > 1 ? ` · ${units.length} יחידות` : ""), `עד ${T.capacity(l)} אורחים`];
+    return `<article class="card card-wide cw2">
+      <div class="card-media${n > 1 ? " has-pg" : ""}">${n > 1 ? `<div class="pg-strip" style="transform:translateX(${i * 100}%)">${photos.map((p, j) => { const u = esc(j === 0 ? T.thumbOf(l) : p.thumb); return `<img ${j === i ? `src="${u}"` : `data-src="${u}"`} alt="${p.real ? esc(imgAlt(p, l, j)) : ""}" loading="lazy" draggable="false">`; }).join("")}</div>` : `<img src="${esc(i === 0 ? T.thumbOf(l) : photos[i].thumb)}" alt="" loading="lazy">`}
+        ${ribbon ? `<span class="ribbon">${esc(ribbon)}</span>` : ""}${T.isSponsored(l) ? `<span class="chips-top"><span class="chip chip-sp">${I("megaphone")}ממומן</span></span>` : ""}
+        ${n > 1 ? `<span class="cm-nav"><button type="button" data-act="cimg" data-id="${esc(l.id)}" data-d="-1" aria-label="התמונה הקודמת של ${esc(l.name)}">${I("chev-r")}</button><button type="button" data-act="cimg" data-id="${esc(l.id)}" data-d="1" aria-label="התמונה הבאה של ${esc(l.name)}">${I("chev-l")}</button></span>${n <= 8 ? `<span class="pg-dots" data-w="14" aria-hidden="true"><i class="pg-act"></i>${photos.map((_, j) => `<b class="${j === i ? "on" : ""}"></b>`).join("")}</span>` : `<span class="cm-count" aria-hidden="true">${i + 1}/${n}</span>`}` : ""}
+      </div>
+      <button class="save-btn" type="button" data-act="save" data-id="${esc(l.id)}" aria-pressed="${saved}" aria-label="${saved ? "הסרה מהמועדפים" : "הוספה למועדפים"}: ${esc(l.name)}">${I("heart")}</button>
+      <div class="card-body">
+        <div class="cw-top"><div class="cw-title"><h3><a href="#stay-${esc(l.id)}">${esc(l.name)}</a></h3><p class="cw-place">${I("pin")}${esc(l.settlement || reg.name)}${l.settlement ? ` · ${esc(reg.name)}` : ""}</p></div>
+          ${r ? `<span class="cw-score" title="${plural.reviews(r.n)}"><b>${sc.toFixed(1)}</b><span>${T.scoreLabel(sc)}<small>${plural.reviews(r.n)}</small></span></span>` : T.isNewListing(l) ? `<span class="cw-new">חדש באתר</span>` : ""}</div>
+        <p class="cw-meta">${meta.map((m) => `<span>${m}</span>`).join("")}</p>
+        ${amen.length ? `<p class="cw-amen">${amen.map((a) => `<span>${T.pic(a.pic)}${esc(a.name)}</span>`).join("")}</p>` : ""}
+        ${hl}
+        <div class="card-foot">${av}<div class="cw-buy">${priceHTML(l)}<span class="go-cta" aria-hidden="true">לפרטים${I("chev-l")}</span></div></div>
       </div>
     </article>`;
   }
@@ -788,13 +821,15 @@
             <div class="field"><span id="fa-lbl">מבוגרים</span><div class="stepper" role="group" aria-labelledby="fa-lbl"><button type="button" data-act="step" data-d="-1" aria-label="פחות">${I("minus")}</button><input name="guests" type="number" min="0" max="40" value="${f.guests || 0}" aria-labelledby="fa-lbl" inputmode="numeric"><button type="button" data-act="step" data-d="1" aria-label="יותר">${I("plus")}</button></div></div>
             <div class="field"><span id="fk-lbl">ילדים</span><div class="stepper" role="group" aria-labelledby="fk-lbl"><button type="button" data-act="step" data-d="-1" aria-label="פחות">${I("minus")}</button><input name="children" type="number" min="0" max="20" value="${f.children || 0}" aria-labelledby="fk-lbl" inputmode="numeric"><button type="button" data-act="step" data-d="1" aria-label="יותר">${I("plus")}</button></div></div></div>
             </fieldset>
-          <details class="fsec" ${f.audience.length || f.couplesOnly || f.quiet || f.party ? "open" : ""}><summary>למי זה מתאים</summary><div class="fsec-in">${T.AUDIENCE.filter((a) => has.aud(a.key) || f.audience.includes(a.key)).map((a) => chk("audience", a.key, f.audience.includes(a.key), T.pic(a.pic) + a.name, "audience:" + a.key)).join("")}${chk("couplesOnly", "1", f.couplesOnly, "לזוגות בלבד (בלי ילדים)", "couplesOnly")}${chk("quiet", "1", f.quiet, "סביבה שקטה", "quiet")}${chk("party", "1", f.party, "מותר להרעיש (מוזיקה, קריוקי, מסיבות)", "party")}</div></details>
-          <details class="fsec" ${f.benefit ? "open" : ""}><summary>הטבה שמגיעה לכם</summary><div class="fsec-in"><select class="select" name="benefit" aria-label="הטבה"><option value="">ללא</option>${T.BENEFITS.filter((b) => f.benefit === b.key || S.listings.some((l) => T.benefitsOf(l).some((x) => x.key === b.key))).map((b) => `<option value="${b.key}" ${f.benefit === b.key ? "selected" : ""}>${esc(b.name)} (${cntKey("benefit:" + b.key)})</option>`).join("")}</select><span class="hint">המחירים בתוצאות יכללו את ההנחה</span></div></details>
+          <div class="fsecs">
+          <details class="fsec" ${f.audience.length || f.couplesOnly || f.quiet || f.party ? "open" : ""}><summary>למי מתאים</summary><div class="fsec-in">${T.AUDIENCE.filter((a) => has.aud(a.key) || f.audience.includes(a.key)).map((a) => chk("audience", a.key, f.audience.includes(a.key), T.pic(a.pic) + a.name, "audience:" + a.key)).join("")}${chk("couplesOnly", "1", f.couplesOnly, "לזוגות בלבד (בלי ילדים)", "couplesOnly")}${chk("quiet", "1", f.quiet, "סביבה שקטה", "quiet")}${chk("party", "1", f.party, "מותר להרעיש (מוזיקה, קריוקי, מסיבות)", "party")}</div></details>
+          <details class="fsec" ${f.benefit ? "open" : ""}><summary>הטבות</summary><div class="fsec-in"><select class="select" name="benefit" aria-label="הטבה"><option value="">ללא</option>${T.BENEFITS.filter((b) => f.benefit === b.key || S.listings.some((l) => T.benefitsOf(l).some((x) => x.key === b.key))).map((b) => `<option value="${b.key}" ${f.benefit === b.key ? "selected" : ""}>${esc(b.name)} (${cntKey("benefit:" + b.key)})</option>`).join("")}</select><span class="hint">המחירים בתוצאות יכללו את ההנחה</span></div></details>
           <details class="fsec" ${f.type ? "open" : ""}><summary>סוג אירוח</summary><div class="fsec-in"><label class="check"><input type="radio" name="type" value="" ${!f.type ? "checked" : ""}><span>הכל</span></label>${T.TYPES.filter((t) => has.type(t.key) || f.type === t.key).map((t) => `<label class="check"><input type="radio" name="type" value="${t.key}" ${f.type === t.key ? "checked" : ""}><span>${esc(t.plural)}</span>${cnt("type:" + t.key)}</label>`).join("")}</div></details>
-          <details class="fsec" ${f.units ? "open" : ""}><summary>מספר יחידות במתחם</summary><div class="fsec-in"><div class="pill-pick"><label><input type="radio" name="units" value="0" ${!f.units ? "checked" : ""}><span>הכל</span></label>${T.UNIT_COUNTS.map((u) => `<label><input type="radio" name="units" value="${u}" ${f.units === u ? "checked" : ""}><span>${u}+</span></label>`).join("")}</div></div></details>
-          <details class="fsec" ${(f.priceMax && f.priceMax < maxPrice) ? "open" : ""}><summary>מחיר ללילה באמצע שבוע</summary><div class="fsec-in"><input type="range" name="priceMax" min="300" max="${maxPrice}" step="50" value="${f.priceMax || maxPrice}" aria-label="מחיר מקסימלי ללילה"><span class="hint">עד <span class="range-out" id="price-out">${f.priceMax && f.priceMax < maxPrice ? T.money(f.priceMax) : "ללא הגבלה"}</span></span></div></details>
+          <details class="fsec" ${f.units ? "open" : ""}><summary>מספר יחידות</summary><div class="fsec-in"><div class="pill-pick"><label><input type="radio" name="units" value="0" ${!f.units ? "checked" : ""}><span>הכל</span></label>${T.UNIT_COUNTS.map((u) => `<label><input type="radio" name="units" value="${u}" ${f.units === u ? "checked" : ""}><span>${u}+</span></label>`).join("")}</div></div></details>
+          <details class="fsec" ${(f.priceMax && f.priceMax < maxPrice) ? "open" : ""}><summary>מחיר ללילה</summary><div class="fsec-in"><input type="range" name="priceMax" min="300" max="${maxPrice}" step="50" value="${f.priceMax || maxPrice}" aria-label="מחיר מקסימלי ללילה"><span class="hint">עד <span class="range-out" id="price-out">${f.priceMax && f.priceMax < maxPrice ? T.money(f.priceMax) : "ללא הגבלה"}</span></span></div></details>
           <details class="fsec" ${f.amenities.length ? "open" : ""}><summary>מה חשוב לכם</summary><div class="fsec-in">${groups}</div></details>
-          <details class="fsec" ${(f.lastminute || f.deals || f.exclusive || f.bestPrice || f.isNew) ? "open" : ""}><summary>מבצעים ותוויות</summary><div class="fsec-in">${chk("lastminute", "1", f.lastminute, "דקה 90 לסופ״ש הקרוב", "lastminute")}${chk("deals", "1", f.deals, "דילים והטבות", "deals")}${chk("exclusive", "1", f.exclusive, "בלעדי לאתר", "exclusive")}${chk("bestPrice", "1", f.bestPrice, "מתחייבים למחיר הכי טוב", "bestPrice")}${chk("isNew", "1", f.isNew, "חדשים באתר", "isNew")}</div></details>
+          <details class="fsec" ${(f.lastminute || f.deals || f.exclusive || f.bestPrice || f.isNew) ? "open" : ""}><summary>מבצעים</summary><div class="fsec-in">${chk("lastminute", "1", f.lastminute, "דקה 90 לסופ״ש הקרוב", "lastminute")}${chk("deals", "1", f.deals, "דילים והטבות", "deals")}${chk("exclusive", "1", f.exclusive, "בלעדי לאתר", "exclusive")}${chk("bestPrice", "1", f.bestPrice, "מתחייבים למחיר הכי טוב", "bestPrice")}${chk("isNew", "1", f.isNew, "חדשים באתר", "isNew")}</div></details>
+          </div>
           <div class="filters-apply"><button class="btn btn-primary btn-block btn-lg" type="button" data-act="filters-close" id="apply-btn">הצגת תוצאות</button></div>
         </form>
         <div>
