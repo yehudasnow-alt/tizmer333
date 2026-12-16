@@ -3501,3 +3501,35 @@ body.site .sh2 .sh-over .sh-tags .pic-solid, body .sh2 .sh-over .sh-tags .pic-so
 .sh2 .sh-save svg { width: 17px; height: 17px; }
 @media (max-width: 760px) { .sh2 .sh-price { font-size: 1.08rem; } }
 .sh2 .sh-price { font-size: 1.22rem; }
+/* ---- search results card v2: bigger rectangular photo, calmer details ---- */
+.card-wide { grid-template-columns: minmax(0, 50%) minmax(0, 1fr); max-width: 960px; padding: 8px; border-radius: 20px; }
+.card-wide .card-media { aspect-ratio: auto; height: 100%; min-height: 290px; align-self: stretch; border-radius: 14px; }
+.card-wide .save-btn { top: 16px; inset-inline-start: calc(50% - 36px); }
+.card-wide .card-body { padding: 6px 20px 4px; gap: 7px; font-size: .9rem; }
+.card-wide .card-head { align-items: baseline; gap: 10px; }
+.card-wide .card-head h3 { font-size: 1.08rem; font-weight: 600; line-height: 1.4; }
+.card-wide .card-place { font-size: .78rem; color: var(--muted); }
+.card-wide .card-tag { font-size: .84rem; color: var(--muted); margin: -3px 0 0; }
+.card-wide .card-meta { font-size: .8rem; gap: 4px 14px; color: var(--muted); }
+.card-wide .card-meta svg { width: 14px; height: 14px; }
+.card-wide .card-amen { font-size: .8rem; gap: 4px 14px; }
+.card-wide .card-amen .pic, .card-wide .card-amen .pic-solid { width: 16px !important; height: 16px !important; }
+.card-wide .card-fit { gap: 5px; }
+.card-wide .card-fit span { font-size: .72rem; padding: 2px 8px 2px 6px; }
+.card-wide .card-fit .pic, .card-wide .card-fit .pic-solid { width: 14px !important; height: 14px !important; }
+.card-wide .badges { gap: 5px; }
+.card-wide .badges .badge { font-size: .7rem; padding: 3px 8px; }
+.card-wide .badges .badge svg { width: 12px; height: 12px; }
+.card-wide .fn { font-size: .72rem; }
+.card-wide .card-foot { margin-top: auto; padding-top: 10px; border-top: 1px solid transparent; background: linear-gradient(rgba(30, 35, 20, .1), rgba(30, 35, 20, .1)) top / 100% 1px no-repeat; }
+.card-wide .price { font-size: .78rem; }
+.card-wide .price b { font-size: 1.22rem; }
+.card-wide .go-cta { padding: 8px 14px; font-size: .82rem; border-radius: 11px; }
+.card-wide .chips-top .chip, .card-wide .chip-lm, .card-wide .chip-deal, .card-wide .ribbon { font-size: .74rem; }
+@media (max-width: 1100px) { .card-wide { grid-template-columns: minmax(0, 46%) minmax(0, 1fr); } .card-wide .save-btn { inset-inline-start: calc(46% - 36px); } }
+@media (max-width: 760px) { .card-wide { grid-template-columns: 1fr; } .card-wide .card-media { height: auto; min-height: 0; aspect-ratio: 16 / 10; } .card-wide .save-btn { inset-inline-start: 16px; } .card-wide .card-body { padding: 10px 8px 4px; } }
+.card-wide .score-mini { font-size: .8rem; gap: 5px; }
+.card-wide .score-mini .score { font-size: .78rem; padding: 2px 6px; border-radius: 7px; min-width: 0; }
+.card-wide .badges, .card-wide .fn, .card-wide .card-fit { justify-content: flex-start; }
+.card-wide .fn { margin-top: 0; }
+@media (max-width: 760px) { .card-wide .save-btn { inset-inline-start: auto !important; inset-inline-end: 18px !important; top: 18px; } }
