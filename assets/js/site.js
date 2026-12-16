@@ -1239,7 +1239,7 @@
     const grp = T.AMENITY_GROUPS.map((g) => ({ g, items: T.AMENITIES.filter((a) => a.group === g.key && own.includes(a.key)) })).filter((x) => x.items.length);
     const sharedItems = T.AMENITIES.filter((a) => shared.includes(a.key));
     if (sharedItems.length) grp.push({ g: { name: "משותף לכל המתחם" }, items: sharedItems });
-    const compact = true;
+    const compact = false;
     const total = grp.reduce((n, x) => n + x.items.length, 0);
     let k = 0;
     const SHOW = compact ? 7 : 9;
@@ -1440,12 +1440,24 @@
           ${photos[0] && photos[0].real ? "" : `<span class="sv-illus">${I("info")}איור להמחשה</span>`}
         </div>
       </section>
-      <button type="button" class="sv-band" data-act="check-avail"><b>בצעו הזמנה בקלות</b><span>מתי החופשה שלכם?</span>${I("chev-d")}</button>
+      <div class="sv-sticky" role="region" aria-label="פעולות מהירות">
+        <div class="sv-sticky-in">
+          <b class="sv-sticky-name">${esc(l.name)}</b>
+          <button type="button" class="btn btn-primary btn-sm" data-act="check-avail">${I("calendar")}בדיקת זמינות ומחירים</button>
+          <span class="sv-sticky-ic">
+            <button type="button" data-act="lb" data-i="0">${I("image")}<span>גלריה</span></button>
+            <button type="button" data-act="jump" data-to="map-sec">${I("pin")}<span>מפה</span></button>
+            <button type="button" data-act="save" data-id="${esc(l.id)}" aria-pressed="${saved}">${I("heart")}<span>${saved ? "נשמר" : "אהבתי"}</span></button>
+            <button type="button" data-act="share">${I("share")}<span>שיתוף</span></button>
+          </span>
+        </div>
+      </div>
       <div class="stay-layout sv-layout">
         <div class="sv-main st-panes">
           <section class="st-pane sv-sec" id="pane-units" aria-label="מה במתחם">
             <h2 class="sv-band-h">${I("trophy")}מה ב${units.length > 1 ? "מתחם" : esc(typ.name)}?</h2>
-            <div class="sv-units-list grid n${Math.min(3, units.length)}">${units.map((u, i) => unitBlock(l, u, units.length, typ, i)).join("")}</div>
+            <div class="sv-units-wrap"><div class="sv-units-list">${units.map((u, i) => unitBlock(l, u, units.length, typ, i)).join("")}</div>
+            <aside class="sv-uaside" id="sv-uaside" aria-label="זמינות ויחידות">${unitAside(l)}</aside></div>
           </section>
           ${lm || l.deal_label ? `<div class="sv-deals">
             ${lm ? `<p class="sv-deal lm">${I("bolt")}<b>דקה 90 · ‎-${l.lastminute_pct}%</b><span>על לילות ${T.lastMinuteNights().map(T.fmtLong).join(" ו")}, אם עדיין פנויים</span></p>` : ""}
@@ -1513,8 +1525,27 @@
     if (uh) uh.outerHTML = unitsHTML(l);
     drawUnitBits(l);
   }
+  /* עמודת צד ליד היחידות: תאריכים ואורחים, ורשימה קצרה של היחידות עם מחיר ו"להזמנה" */
+  function unitAside(l) {
+    const st = S.stay, units = T.unitsOf(l), hasD = !!(st.ci && st.co);
+    const g = (st.rooms[0] || {}).guests || 2;
+    return `<div class="sv-abox">
+        <button type="button" class="sv-abox-dates${hasD ? " set" : ""}" data-act="unit-dates" data-id="${esc((st.rooms[0] || {}).unitId || units[0].id)}">${I("calendar")}<span><small>תאריכים</small>${hasD ? `${T.fmtShort(st.ci)} – ${T.fmtShort(st.co)} · ${plural.nights(T.nightsBetween(st.ci, st.co))}` : "מתי החופשה שלכם?"}</span></button>
+        <label class="sv-abox-g">${I("users")}<span><small>מבוגרים</small><select data-ub="guests-all" aria-label="מספר מבוגרים">${Array.from({ length: Math.max(...units.map((u) => u.guests_max)) }, (_, i) => i + 1).map((n) => `<option ${n === g ? "selected" : ""}>${n}</option>`).join("")}</select></span></label>
+        <button type="button" class="btn btn-primary btn-block" data-act="${hasD ? "jump" : "unit-dates"}" data-to="pane-units" data-id="${esc(units[0].id)}">${hasD ? "הצגת זמינות ומחירים" : "בחירת תאריכים"}</button>
+      </div>
+      ${units.length > 1 ? `<p class="sv-aside-h">${units.length} יחידות במתחם</p><div class="sv-minis">${units.map((u, i) => {
+        const q = hasD ? T.quote(l, st.ci, st.co, { unitId: u.id, guests: Math.min(g, u.guests_max), pkg: st.pkg }) : null;
+        const free = !hasD || T.unitFree(u, st.ci, st.co);
+        const ph = (u.photos || [])[0] ? T.img(u.photos[0], 300) : (T.photosOf(l)[i] || T.photosOf(l)[0] || {}).src;
+        return `<a class="sv-mini${free ? "" : " busy"}" href="#unit-${esc(u.id)}" data-act="jump" data-to="unit-${esc(u.id)}">
+          <span class="sv-mini-txt"><b>${esc(u.name)}</b><small>עד ${u.guests_max} אורחים</small><em>${free ? (q && q.total ? T.money(q.total) : `${T.money(u.price_weekday)} <small>ללילה</small>`) : "תפוס בתאריכים"}</em></span>
+          ${ph ? `<img src="${esc(ph)}" alt="" loading="lazy">` : ""}<span class="sv-mini-n">${i + 1}</span></a>`;
+      }).join("")}</div>` : ""}`;
+  }
   /* כרטיסי היחידות ויומן הבחירה הקופץ מתעדכנים יחד עם ההזמנה */
   function drawUnitBits(l) {
+    const ua = $("#sv-uaside"); if (ua) ua.innerHTML = unitAside(l);
     const st = S.stay, units = T.unitsOf(l), typ = T.typeOf(l.type);
     const list = $("#pane-units .sv-units-list");
     if (list) {
@@ -2527,6 +2558,7 @@
     const st = S.stay, l = stayL(); if (!l) return;
     if (sel.dataset.ub === "guests") { st.ubGuests = Object.assign({}, st.ubGuests, { [sel.dataset.id]: Number(sel.value) || 2 }); const r = st.rooms.find((x) => x.unitId === sel.dataset.id); if (r) r.guests = Number(sel.value) || 2; }
     if (sel.dataset.ub === "pkg") st.pkg = sel.value;
+    if (sel.dataset.ub === "guests-all") { const n = Number(sel.value) || 2, us = T.unitsOf(l); st.ubGuests = Object.fromEntries(us.map((u) => [u.id, Math.min(n, u.guests_max)])); st.rooms.forEach((r) => (r.guests = Math.min(n, T.unitOf(l, r.unitId).guests_max))); }
     refreshBooking();
   });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && $("#book-sheet") && !$("#book-sheet").hidden) closeBook(); });

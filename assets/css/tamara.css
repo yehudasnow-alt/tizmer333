@@ -3334,3 +3334,68 @@ html.sheet-open { overflow: hidden; }
   .sv-units-list.grid .sv-ublock.compact { grid-template-columns: 1fr; grid-template-areas: "pic" "head" "spec" "desc" "list" "book"; }
   .sv-units-list.grid .sv-ublock.compact .sv-sl { margin: 0 0 12px; min-height: 0; aspect-ratio: 4 / 3; }
 }
+
+/* ================================================================ פס עליון צמוד + "מה במתחם" ממוקד: יחידות אחת מתחת לשנייה ועמודת צד */
+.sv-sticky { position: sticky; top: 72px; z-index: 30; width: var(--hw); margin: 12px calc((100% - var(--hw)) / 2) 0; }
+.sv-sticky-in { display: flex; align-items: center; gap: 14px; padding: 10px 14px 10px 10px; border-radius: 16px; background: color-mix(in srgb, var(--white) 92%, transparent); backdrop-filter: blur(10px); box-shadow: 0 1px 2px rgba(20, 30, 50, .06), 0 10px 26px -16px rgba(20, 30, 50, .35); }
+.sv-sticky-name { flex: 1; min-width: 0; font-size: 1.15rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sv-sticky .btn { flex: none; min-height: 40px; }
+.sv-sticky-ic { display: flex; gap: 2px; flex: none; }
+.sv-sticky-ic button { display: flex; flex-direction: column; align-items: center; gap: 2px; width: 58px; padding: 4px 0; border: 0; border-radius: 10px; background: none; color: var(--ink); font: inherit; font-size: .7rem; cursor: pointer; }
+.sv-sticky-ic button:hover { background: color-mix(in srgb, var(--navy) 6%, transparent); }
+.sv-sticky-ic svg { width: 20px; height: 20px; }
+.sv-sticky-ic [aria-pressed="true"] svg { color: #D2475B; fill: currentColor; }
+
+.sv-units-wrap { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 26px; align-items: start; margin-top: 10px; }
+.sv-units-list { display: grid; gap: 18px; }
+.sv-units-list .sv-ublock { margin: 0; scroll-margin-top: 150px; }
+.sv-units-list .sv-ugrid { grid-template-columns: minmax(0, .68fr) minmax(0, 1.32fr); gap: 22px; }
+.sv-units-list .sv-sl-track { aspect-ratio: 16 / 11; }
+.sv-uaside { position: sticky; top: 150px; display: grid; gap: 12px; }
+.sv-abox { display: grid; gap: 8px; padding: 14px; border-radius: 18px; background: color-mix(in srgb, var(--blue) 10%, var(--white)); box-shadow: var(--sv-shadow); }
+.sv-abox-dates, .sv-abox-g { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 52px; padding: 6px 12px; border: 0; border-radius: 12px; background: var(--white); color: var(--ink); font: inherit; text-align: start; cursor: pointer; }
+.sv-abox-dates svg, .sv-abox-g svg { width: 20px; height: 20px; color: var(--blue); flex: none; }
+.sv-abox-dates > span, .sv-abox-g > span { display: grid; flex: 1; font-size: .92rem; font-weight: 600; }
+.sv-abox small { font-size: .72rem; font-weight: 400; color: var(--muted); }
+.sv-abox-g select { border: 0; background: none; font: inherit; font-weight: 600; padding: 0; color: var(--ink); cursor: pointer; }
+.sv-abox .btn { min-height: 46px; margin-top: 2px; }
+.sv-aside-h { margin: 6px 4px 0; font-size: .9rem; font-weight: 700; }
+.sv-minis { display: grid; gap: 10px; }
+.sv-mini { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 104px; align-items: stretch; min-height: 86px; border-radius: 14px; overflow: hidden; background: var(--white); box-shadow: var(--sv-shadow); color: var(--ink); text-decoration: none; transition: transform .2s, box-shadow .2s; }
+.sv-mini:hover { transform: translateY(-2px); }
+.sv-mini-txt { display: grid; align-content: center; gap: 2px; padding: 8px 12px; }
+.sv-mini-txt b { font-size: .92rem; }
+.sv-mini-txt small { font-size: .74rem; color: var(--muted); }
+.sv-mini-txt em { font-style: normal; font-weight: 800; font-size: 1rem; color: var(--ink); }
+.sv-mini-txt em small { font-weight: 400; }
+.sv-mini img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.sv-mini-n { position: absolute; top: 6px; left: 6px; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--navy); color: #fff; font-size: .72rem; font-weight: 700; }
+.sv-mini.busy { opacity: .62; }
+.sv-mini.busy em { color: #b54708; font-size: .82rem; }
+@media (max-width: 1100px) { .sv-units-wrap { grid-template-columns: minmax(0, 1fr) 260px; } .sv-units-list .sv-ugrid { grid-template-columns: 1fr; } .sv-units-list .sv-ucol { order: -1; } }
+@media (max-width: 900px) {
+  .sv-units-wrap { grid-template-columns: 1fr; }
+  .sv-uaside { position: static; order: -1; }
+  .sv-minis { display: none; }
+  .sv-aside-h { display: none; }
+  .sv-sticky-ic span { display: none; }
+  .sv-sticky-ic button { width: 40px; }
+}
+@media (max-width: 640px) { .sv-sticky { top: 64px; } .sv-sticky-name { font-size: 1rem; } .sv-sticky .btn { padding: 0 12px; font-size: .84rem; } .sv-sticky .btn svg { display: none; } .sv-sticky-ic { display: none; } }
+.sv-sticky { top: 84px; }
+.sv-units-list .sv-ublock:not(.compact) .sv-ubook { grid-template-columns: 78px minmax(0, 1.25fr) minmax(0, 1fr); grid-template-areas: "g d p" "price acts acts"; align-items: end; }
+.sv-units-list .sv-ublock:not(.compact) .sv-ubook:not(:has(.sv-ub-pkg)) { grid-template-columns: 78px minmax(0, 1fr); grid-template-areas: "g d" "price acts"; }
+.sv-units-list .sv-ublock:not(.compact) .sv-ub-price { flex-direction: column; align-items: flex-start; text-align: start; }
+.sv-units-list .sv-ublock:not(.compact) .sv-ub-acts { justify-content: flex-end; align-self: end; }
+.sv-units-list .sv-ublock:not(.compact) .sv-ub-go { min-width: 170px; }
+@media (max-width: 900px) { .sv-sticky { top: 68px; } }
+@media (max-width: 640px) {
+  .sv-units-list .sv-ublock:not(.compact) .sv-ubook { grid-template-columns: 74px minmax(0, 1fr); grid-template-areas: "g d" "p p" "price price" "acts acts"; }
+  .sv-units-list .sv-ublock:not(.compact) .sv-ubook:not(:has(.sv-ub-pkg)) { grid-template-areas: "g d" "price price" "acts acts"; }
+  .sv-units-list .sv-ublock:not(.compact) .sv-ub-price { flex-direction: row; flex-wrap: wrap; justify-content: space-between; width: 100%; }
+  .sv-units-list .sv-ublock:not(.compact) .sv-ub-acts { flex-direction: column; align-items: stretch; }
+}
+.sv-units-list .sv-ublock:not(.compact) .sv-ubook { grid-template-areas: "g d p" "price price acts"; }
+.sv-units-list .sv-ublock:not(.compact) .sv-ub-price { flex-direction: row; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; }
+.sv-units-list .sv-ublock:not(.compact) .sv-ub-price > b { order: -1; }
+@media (max-width: 640px) { .sv-units-list .sv-ublock:not(.compact) .sv-ubook { grid-template-areas: "g d" "p p" "price price" "acts acts"; } }
