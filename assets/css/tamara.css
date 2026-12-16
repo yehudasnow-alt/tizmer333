@@ -3399,3 +3399,22 @@ html.sheet-open { overflow: hidden; }
 .sv-units-list .sv-ublock:not(.compact) .sv-ub-price { flex-direction: row; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; }
 .sv-units-list .sv-ublock:not(.compact) .sv-ub-price > b { order: -1; }
 @media (max-width: 640px) { .sv-units-list .sv-ublock:not(.compact) .sv-ubook { grid-template-areas: "g d" "p p" "price price" "acts acts"; } }
+/* units zone: band as wide as the cards, booking strip without overlaps */
+#pane-units > .sv-band-h { width: auto; margin: 34px 0 6px !important; }
+.sv-units-list .sv-ublock:not(.compact) .sv-ubook { grid-template-columns: 78px minmax(0, 1.25fr) minmax(0, 1fr) auto; grid-template-areas: "g d p p" "price price price acts"; align-items: center; row-gap: 12px; }
+.sv-units-list .sv-ublock:not(.compact) .sv-ubook:not(:has(.sv-ub-pkg)) { grid-template-columns: 78px minmax(0, 1fr) auto; grid-template-areas: "g d d" "price price acts"; }
+.sv-units-list .sv-ublock:not(.compact) .sv-ubook .field { align-self: end; }
+.sv-units-list .sv-ublock:not(.compact) .sv-ub-price { min-width: 0; overflow: visible; }
+.sv-units-list .sv-ublock:not(.compact) .sv-ub-price > * { white-space: normal; }
+.sv-units-list .sv-ublock:not(.compact) .sv-ub-acts { align-self: center; flex-wrap: nowrap; }
+.sv-units-list .sv-ublock:not(.compact) .sv-ub-go { white-space: nowrap; }
+@media (max-width: 640px) {
+  .sv-units-list .sv-ublock:not(.compact) .sv-ubook { grid-template-columns: 74px minmax(0, 1fr); grid-template-areas: "g d" "p p" "price price" "acts acts"; }
+  .sv-units-list .sv-ublock:not(.compact) .sv-ubook:not(:has(.sv-ub-pkg)) { grid-template-columns: 74px minmax(0, 1fr); grid-template-areas: "g d" "price price" "acts acts"; }
+}
+.sv-units-list .sv-ublock:not(.compact) .sv-ubook { grid-template-columns: 78px minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "g d p" "price price acts"; }
+.sv-units-list .sv-ublock:not(.compact) .sv-ubook .field { min-width: 0; }
+.sv-units-list .sv-ublock:not(.compact) .sv-ub-dates { width: 100%; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.sv-units-list .sv-ublock:not(.compact) .sv-ub-acts { justify-self: stretch; }
+.sv-units-list .sv-ublock:not(.compact) .sv-ub-go { width: 100%; min-width: 0; justify-content: center; }
+@media (max-width: 640px) { .sv-units-list .sv-ublock:not(.compact) .sv-ubook { grid-template-columns: 74px minmax(0, 1fr); grid-template-areas: "g d" "p p" "price price" "acts acts"; } }
