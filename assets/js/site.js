@@ -1454,7 +1454,7 @@
           </section>
           <section class="st-pane sv-sec" id="pane-units" aria-label="מה במתחם">
             <h2 class="sv-band-h">${I("trophy")}מה ב${units.length > 1 ? "מתחם" : esc(typ.name)}?</h2>
-            <div class="sv-units-list${units.length > 1 ? " grid" : ""}">${units.map((u, i) => unitBlock(l, u, units.length, typ, i)).join("")}</div>
+            <div class="sv-units-list grid n${Math.min(3, units.length)}">${units.map((u, i) => unitBlock(l, u, units.length, typ, i)).join("")}</div>
           </section>
           <section class="st-pane sv-sec" id="pane-amen" aria-label="עוד במקום">
             ${H("עוד על האירוח")}
