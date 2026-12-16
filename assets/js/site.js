@@ -125,12 +125,11 @@
   }
   function applyFilters(list, f) {
     const out = list.filter((l) => matches(l, f));
-    const rank = (l) => (T.isSponsored(l) ? 4 : 0) + (T.lastMinuteActive(l) ? 2 : 0) + (l.featured ? 1 : 0);
     const avg = (l) => (ratingOf(l.id) || { avg: 0 }).avg;
     const dist = (l) => (S.geo ? T.distKm(S.geo, T.coordsOf(l)) : 0);
     const topIdx = (l) => { const i = S.top.indexOf(l.id); return i < 0 ? 999 : i; };
     const by = {
-      rec: (a, b) => rank(b) - rank(a) || avg(b) - avg(a) || (b.created_at || "").localeCompare(a.created_at || ""),
+      rec: (a, b) => recScore(b) - recScore(a),
       price_asc: (a, b) => T.fromPrice(a) - T.fromPrice(b),
       price_desc: (a, b) => T.fromPrice(b) - T.fromPrice(a),
       we_asc: (a, b) => T.weekendFrom(a) - T.weekendFrom(b),
@@ -140,7 +139,10 @@
       near: (a, b) => dist(a) - dist(b),
       new: (a, b) => (b.created_at || "").localeCompare(a.created_at || "")
     };
-    return out.sort(by[f.sort] || by.rec);
+    out.sort(by[f.sort] || by.rec);
+    /* במיון "מומלצים": עד 2 מקומות ממומנים בראש, וכל השאר לפי הרוטציה ההוגנת */
+    if (!f.sort || f.sort === "rec") { const sp = out.filter((l) => T.isSponsored(l)).slice(0, 2); return sp.concat(out.filter((l) => !sp.includes(l))); }
+    return out;
   }
   /* כמה מתחמים יישארו אם מוסיפים את הסינון הזה (המספר שליד כל אפשרות) */
   const countWith = (patch) => S.listings.filter((l) => matches(l, Object.assign({}, S.filters, patch))).length;
@@ -461,12 +463,37 @@
      ציון לכל מקום: מומלץ על ידינו (סימון בפאנל) + ממומן + חוות דעת (ממוצע "זהיר" שלא מעדיף מקום עם 2 ביקורות)
      + דחיפה למקומות חדשים, ועוד תוספת אקראית קבועה ליום, כדי שהרשימה תתרענן כל יום ומקומות חדשים יקבלו חשיפה. */
   const daySeed = (id) => { let h = 2166136261; for (const c of T.today() + "|" + id) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return ((h >>> 0) % 1000) / 1000; };
+  /* רוטציה הוגנת: לכל גולש סדר משלו, שמתחלף כל 3 שעות (קבוע בזמן שהוא גולש), ומקומות שהוא כבר ראה בראש הרשימה
+     יורדים אצלו בביקור הבא. כך, על פני כלל הגולשים, כל מקום מקבל חשיפה, ולא רק המובילים בדירוג. */
+  const ROT = (() => {
+    let vid = T.storage.get("tamara.vid", "");
+    if (!vid) { vid = Math.random().toString(36).slice(2, 10); T.storage.set("tamara.vid", vid); }
+    const win = Math.floor(Date.now() / (3 * 36e5));
+    const seen = T.storage.get("tamara.seen", {}) || {};
+    const now = Date.now(), pen = {};
+    for (const [id, v] of Object.entries(seen)) { const age = (now - (v.t || 0)) / 864e5; if (age > 7) delete seen[id]; else pen[id] = Math.min(v.n || 0, 6) * (1 - age / 7); }
+    return { vid, win, seen, pen, pending: new Set(), counted: new Set(), timer: 0 };
+  })();
+  const rotSeed = (id) => { let h = 2166136261; for (const c of ROT.vid + "|" + ROT.win + "|" + id) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return ((h >>> 0) % 10000) / 10000; };
+  /* נרשם כמה פעמים גולש ראה מקום בראש רשימה. נכתב לאחסון בלבד ומשפיע רק מהביקור הבא, כדי שהרשימה לא תקפוץ בזמן הגלישה */
+  function markSeen(ids) {
+    ids.forEach((id) => ROT.pending.add(id));
+    clearTimeout(ROT.timer);
+    ROT.timer = setTimeout(() => {
+      const now = Date.now();
+      ROT.pending.forEach((id) => { if (ROT.counted.has(id)) return; ROT.counted.add(id); const v = ROT.seen[id] || { n: 0, t: now }; v.n = Math.min(8, v.n + 1); v.t = now; ROT.seen[id] = v; });
+      ROT.pending.clear();
+      T.storage.set("tamara.seen", ROT.seen);
+    }, 1500);
+  }
   function recScore(l) {
     const r = ratingOf(l.id) || { avg: 0, n: 0 };
     const bayes = r.n ? (r.avg * r.n + 4.3 * 4) / (r.n + 4) : 4.1;
+    const quality = Math.max(-0.8, Math.min(1, (bayes - 4.1) * 2));
     const ageDays = l.created_at ? (Date.now() - new Date(l.created_at).getTime()) / 864e5 : 365;
-    const fresh = ageDays < 120 ? 1.6 * (1 - ageDays / 120) : 0;
-    return (l.featured ? 2.2 : 0) + (T.isSponsored(l) ? 1.2 : 0) + (bayes - 4) * 2.4 + fresh + daySeed(l.id) * 1.6;
+    const fresh = ageDays < 120 ? 1.4 * (1 - ageDays / 120) : 0;
+    const seenPen = (ROT.pen[l.id] || 0) * 0.8 + (S.viewed && S.viewed.has(l.id) ? 0.4 : 0);
+    return (l.featured ? 1.1 : 0) + (T.isSponsored(l) ? 0.8 : 0) + quality + fresh + rotSeed(l.id) * 3.6 - seenPen;
   }
   const recList = () => S.listings.slice().sort((a, b) => recScore(b) - recScore(a));
   function deckCard(l, i) {
@@ -537,6 +564,7 @@
       if (list.length < 2) return "";
       if (list.length > 3 && list.length < 6) list.length = 3;
       list.forEach((l) => used.add(l.id));
+      markSeen(list.slice(0, 3).map((l) => l.id));
       return `<section class="wrap page home-show sh-${g.key}" aria-labelledby="sh-${g.key}">
         <div class="sh-head"><div><span class="eyebrow plain">${esc(g.eyebrow)}</span><h2 id="sh-${g.key}">${esc(g.title)} <em>${esc(g.em)}</em></h2><p>${esc(g.sub)}</p></div><a class="sh-all" href="${g.href}">${esc(g.all)}${I("chev-l")}</a></div>
         <div class="sh-row sh-grid">${list.map(showCard).join("")}</div></section>`;
@@ -568,7 +596,7 @@
     const ok = (l) => !S.moreType || (S.moreType === "new" ? T.isNewListing(l) : l.type === S.moreType);
     let list = S.listings.filter((l) => !skip.has(l.id) && ok(l));
     if (list.length < 4) list = S.listings.filter(ok);
-    list = list.sort((a, b) => daySeed(b.id) + (T.isNewListing(b) ? 0.6 : 0) - daySeed(a.id) - (T.isNewListing(a) ? 0.6 : 0)).slice(0, 8);
+    list = list.sort((a, b) => recScore(b) - recScore(a)).slice(0, 8);
     return list.length ? `<div class="tk-grid">${list.map(ticketCard).join("")}</div>` : emptyState("עוד אין מקומות מהסוג הזה", "", "");
   }
   /* כרטיס "כרטיסייה" (כמו Parallax Ticket): נוטה לעבר העכבר בשכבות עומק, ברק שעוקב, ולחיצה הופכת לצד האחורי עם הפרטים */
@@ -906,6 +934,7 @@
     else if (S.filters.view === "map") { host.innerHTML = `<div class="map-wrap" id="map"></div>`; S.map = mountMap($("#map"), res); }
     else {
       const shown = res.slice(0, S.page * PAGE_SIZE);
+      if (S.page === 1 && (!S.filters.sort || S.filters.sort === "rec")) markSeen(shown.slice(0, 5).map((l) => l.id));
       host.innerHTML = `<div class="grid grid-wide">${shown.map((l) => card(l, { wide: true })).join("")}</div>` + (res.length > shown.length ? `<div class="load-more"><span class="hint">מוצגים ${shown.length} מתוך ${res.length}</span><button class="btn btn-line btn-lg" type="button" data-act="more">טעינת עוד מתחמים</button></div>` : "");
     }
     const f = S.filters, chips = [];
