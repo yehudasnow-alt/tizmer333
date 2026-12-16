@@ -3872,3 +3872,18 @@ body[data-mode="owner"] .hint { font-size: .76rem; }
 .rv-reply .input { min-height: 36px !important; font-size: .84rem; }
 .rv-date { position: absolute; bottom: -1px; inset-inline-end: 0; display: none; }
 @media (max-width: 900px) { .rv-grid { grid-template-columns: 1fr; } }
+/* ===== admin + host panels: clear heading hierarchy (title → subtitle → field label → hint) ===== */
+body[data-mode] .panel > h2 { font-family: var(--f-display, inherit); font-size: 1.12rem !important; font-weight: 800; color: var(--ink); line-height: 1.3; padding-bottom: 12px; margin-bottom: 16px !important; background: linear-gradient(var(--line), var(--line)) bottom / 100% 1px no-repeat; }
+body[data-mode] .panel > h2::before { content: ""; flex: none; width: 4px; height: 1.1em; border-radius: 3px; background: var(--navy); margin-inline-end: -2px; order: -1; }
+body[data-mode] .panel > h2 { justify-content: flex-start; }
+body[data-mode] .panel > h2 > .hint, body[data-mode] .panel > h2 > .pill, body[data-mode] .panel > h2 > .btn, body[data-mode] .panel > h2 > a:last-child { margin-inline-start: auto; }
+body[data-mode] .panel > h2 .hint { font-family: inherit; font-size: .76rem !important; font-weight: 400; color: var(--muted); }
+body[data-mode] .panel h3, body[data-mode] .hd-h { font-size: .98rem; font-weight: 700; color: var(--navy); margin: 18px 0 8px; display: flex; align-items: baseline; gap: 8px; }
+body[data-mode] .panel h3:first-child { margin-top: 0; }
+body[data-mode] .field > span, body[data-mode] .field-label { font-size: .8rem; font-weight: 600; color: var(--ink); letter-spacing: 0; }
+body[data-mode] .field > span small, body[data-mode] .field > span .hint { font-weight: 400; color: var(--muted); }
+body[data-mode] .hint { color: var(--muted); font-weight: 400; }
+body[data-mode] .input::placeholder, body[data-mode] textarea::placeholder { color: color-mix(in srgb, var(--muted) 70%, transparent); }
+body[data-mode] .ph h1 { font-weight: 800; letter-spacing: -.01em; }
+/* the dashboard/home cards use their own headings */
+body[data-mode] .hd-list > h2::before, body[data-mode] .hd-stats > h2::before, body[data-mode] .hd-plan > h2::before { display: block; }
