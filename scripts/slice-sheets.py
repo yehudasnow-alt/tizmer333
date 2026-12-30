@@ -8,7 +8,7 @@ import numpy as np
 src = sys.argv[1] if len(sys.argv) > 1 else "tamara-icons-out"
 sheets = json.load(open(os.path.join(src, "sheets.json")))
 out = "assets/icons/line"; os.makedirs(out, exist_ok=True)
-SIZE, PAD, GROW = 128, 0.06, 5   # יעד, שוליים, עיבוי קו (בפיקסלים של הדף) כדי שהקו לא ייעלם בגדלים קטנים
+SIZE, PAD, GROW = 128, 0.06, 1   # יעד, שוליים, עיבוי קו (1 = בלי עיבוי: הקו המקורי של הציור)
 for si, keys in enumerate(sheets, 1):
     im = Image.open(os.path.join(src, f"sheet-{si}.png")).convert("RGBA"); W, H = im.size
     a = np.array(im)[:, :, 3]; cols = 7; cw, ch = W / cols, H / cols
