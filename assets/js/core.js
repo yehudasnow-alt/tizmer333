@@ -17,13 +17,11 @@
     { key: "eilat", name: "אילת והערבה", area: "south", land: "redsea", time: "day", blurb: "הרי גרניט ומים צלולים", lat: 29.62, lng: 34.98 }
   ];
   T.AREAS = { north: "צפון", center: "מרכז", south: "דרום" };
-  /* אייקונים מאוירים (assets/icons/*.webp, רקע שקוף). שם הקובץ = המפתח. */
-  /* כתובת מלאה: url() בתוך משתנה CSS נפתר יחסית לקובץ ה־CSS ולא לדף */
-  T.solidBase = () => (T._solidBase = T._solidBase || (typeof document !== "undefined" ? new URL("assets/icons/solid/", document.baseURI).href : "assets/icons/solid/"));
-  /* אייקון של פריט: במצב "אייקונים מלאים" (ויש קובץ כזה) צורה אחת שנצבעת ב־CSS, אחרת האיור */
-  T.pic = (key, cls) => (!key ? "" : T._solid && T.SOLID_ICONS && T.SOLID_ICONS[key]
-    ? `<span class="pic pic-solid${cls ? " " + cls : ""}" style="--ic:url(${T.solidBase()}${key}.webp)" aria-hidden="true"></span>`
-    : `<img class="pic${cls ? " " + cls : ""}" src="assets/icons/${key}.webp" alt="" width="96" height="96" loading="lazy" decoding="async">`);
+  /* אייקונים: סט קווי אחד לכל האתר (assets/icons/line/<key>.webp, צורה על רקע שקוף).
+     מוצגים כ־mask ונצבעים ב־CSS, כך שהצבע נקבע בפאנל הניהול. מפתח שלא קיים בסט לא מציג כלום. */
+  T.iconBase = () => (T._iconBase = T._iconBase || (typeof document !== "undefined" ? new URL("assets/icons/line/", document.baseURI).href : "assets/icons/line/"));
+  T.pic = (key, cls) => (!key || !(T.ICON_KEYS || {})[key] ? ""
+    : `<span class="pic pic-solid${cls ? " " + cls : ""}" style="--ic:url(${T.iconBase()}${key}.webp)" aria-hidden="true"></span>`);
 
   T.TYPES = [
     { key: "zimmer", name: "צימר", plural: "צימרים" },
@@ -494,15 +492,12 @@
     if (st.textContent !== css) st.textContent = css;
     const glass = o.glass !== false && !!s && s.design_mode === "glass";
     document.documentElement.classList.toggle("glass", glass);
-    /* אייקונים מלאים: צבע אחד שנבחר בפאנל (ברירת מחדל: הצבע הראשי של הפלטה) */
-    /* ברירת המחדל: אייקונים מלאים, כשיש סט כזה ולא נבחר סגנון אחר */
-    /* סגנון האייקונים: מלאים (החדשים) תמיד, אלא אם בחרו בניהול "מאוירים". הצבע: שנבחר, או לפי הפלטה */
-    T._solid = Object.keys(T.SOLID_ICONS || {}).length > 20 && !(s && s.icon_style === "illustrated");
+    /* צבע האייקונים: מה שנבחר בפאנל, ואם לא נבחר: צבע הטקסט של הפלטה, מעט מרוכך */
+    T._solid = true;
     const sp = T.paletteOf(s || {});
-    const solidColor = s && hexRgb(s.icon_solid) ? s.icon_solid : s && s.icon_mode === "custom" && hexRgb(s.icon_main) ? s.icon_main : sp.olive || "#606C38";
-    document.documentElement.style.setProperty("--icon-solid", solidColor);
-    /* צבע האייקונים: מפת צבעים לפי בהירות (קו כהה → מילוי → גוון בהיר → לבן), בלי לגעת בשקיפות */
-    const ic = T._solid ? null : T.iconColors(s), il = T._solid ? null : T.iconLine(s);
+    const iconColor = s && hexRgb(s.icon_solid) ? s.icon_solid : `color-mix(in srgb, ${sp.ink || "#283618"} 90%, transparent)`;
+    document.documentElement.style.setProperty("--icon-solid", iconColor);
+    const ic = null, il = null;
     let svg = document.getElementById("tm-icon-svg");
     if ((ic || il) && !svg) { svg = document.createElementNS("http://www.w3.org/2000/svg", "svg"); svg.id = "tm-icon-svg"; svg.setAttribute("aria-hidden", "true"); svg.setAttribute("style", "position:absolute;width:0;height:0;overflow:hidden"); document.body.appendChild(svg); }
     if (svg) {

@@ -3914,3 +3914,24 @@ body[data-mode] .ph h1 { font-size: 1.95rem !important; }
 .search-page .sp-head { z-index: 30; }
 /* maps (Leaflet panes use z-index 400+) must never rise above the sticky header and its menus */
 .leaflet-container { isolation: isolate; z-index: 0; }
+/* ===================== one line-icon set: calm, standard sizes everywhere ===================== */
+.pic { width: 20px; height: 20px; }
+.pic-l { width: 28px; height: 28px; }
+.pic-xl { width: 44px; height: 44px; }
+.amen .pic-l, .fact .pic-l, .place-ic .pic-l, .band ul li .pic-l, .fit .pic-l, .fit-box .fit .pic-l { width: 28px; height: 28px; }
+.amen-bento .amen .pic-l, .sx-facts .fact .pic-l, .sx-deals .deal-box .pic-l { width: 24px; height: 24px; }
+.sx-amen .amen .pic-l { width: 22px; height: 22px; }
+.sh-head > .pic-l { width: 40px; height: 40px; }
+.eat-art .pic-l, .ar-media .eat-art .pic { width: 56px !important; height: 56px !important; }
+.cat-top .pic { width: 32px; height: 32px; }
+.lk-ic-row .pic { width: 30px; height: 30px; }
+.tdd a .pic { width: 22px; height: 22px; margin-inline-end: 6px; }
+.sub-h .pic { width: 22px; height: 22px; }
+.sv-facts .pic, .sv-pfacts .pic { width: 22px; height: 22px; }
+.am-tab .pic, .am-tab .pic-solid { width: 26px !important; height: 26px !important; }
+.check > span .pic, .fgroup summary .pic, .rev-cats span .pic, .sv-fit .pic, .tk-am .pic { width: 20px; height: 20px; }
+.card-amen span .pic, .card-fit .pic, .sv-agroup .pic, .pick-sub .pick-opt .pic, .ar-kind .pic, .ar-kinds .pic { width: 18px; height: 18px; }
+.sh-tags .pic, .sv-chips .pic, .sv-tl .pic { width: 16px; height: 16px; }
+@media (max-width: 640px) { .sh-head > .pic-l { width: 32px; height: 32px; } .fit .pic-l { width: 24px; height: 24px; } }
+.sv-agroup .pic, .card-amen span .pic, .pick-sub .pick-opt .pic { width: 20px; height: 20px; }
+body label:has(input:checked) .pic-solid, body .on .pic-solid { background-color: currentColor !important; }
