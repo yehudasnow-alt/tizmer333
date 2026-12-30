@@ -21,7 +21,7 @@
      מוצגים כ־mask ונצבעים ב־CSS, כך שהצבע נקבע בפאנל הניהול. מפתח שלא קיים בסט לא מציג כלום. */
   T.iconBase = () => (T._iconBase = T._iconBase || (typeof document !== "undefined" ? new URL("assets/icons/line/", document.baseURI).href : "assets/icons/line/"));
   T.pic = (key, cls) => (!key || !(T.ICON_KEYS || {})[key] ? ""
-    : `<span class="pic pic-solid${cls ? " " + cls : ""}" style="--ic:url(${T.iconBase()}${key}.webp)" aria-hidden="true"></span>`);
+    : `<span class="pic pic-solid${cls ? " " + cls : ""}" style="--ic:url(${T.iconBase()}${key}.webp${T.ICON_VER ? "?v=" + T.ICON_VER : ""})" aria-hidden="true"></span>`);
 
   T.TYPES = [
     { key: "zimmer", name: "צימר", plural: "צימרים" },

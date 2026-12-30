@@ -24,6 +24,8 @@ for si, keys in enumerate(sheets, 1):
         al = Image.fromarray(np.minimum(np.array(crop)[:, :, 3], np.array(m.crop(box)))).filter(ImageFilter.MaxFilter(GROW))
         arr = np.zeros((al.size[1], al.size[0], 4), np.uint8); arr[:, :, 3] = np.array(al)
         Image.fromarray(arr).resize((SIZE, SIZE), Image.LANCZOS).save(os.path.join(out, f"{k}.webp"), "WEBP", lossless=True, method=6)
+import hashlib
 keys = sorted(f[:-5] for f in os.listdir(out) if f.endswith(".webp"))
-open("assets/js/icon-set.js", "w").write("/* אייקוני הקו של האתר (assets/icons/line/<key>.webp, נצבעים ב־CSS). נוצר מ־scripts/slice-sheets.py */\n(window.Tamara = window.Tamara || {}).ICON_KEYS = " + json.dumps({k: 1 for k in keys}, separators=(",", ":")) + ";\n")
+ver = hashlib.sha1(b"".join(open(os.path.join(out, k + ".webp"), "rb").read() for k in keys)).hexdigest()[:8]  # גרסה לשבירת מטמון בדפדפן
+open("assets/js/icon-set.js", "w").write("/* אייקוני הקו של האתר (assets/icons/line/<key>.webp, נצבעים ב־CSS). נוצר מ־scripts/slice-sheets.py */\n(window.Tamara = window.Tamara || {}).ICON_KEYS = " + json.dumps({k: 1 for k in keys}, separators=(",", ":")) + ";\nwindow.Tamara.ICON_VER = \"" + ver + "\";\n")
 print(len(keys), "icons")
